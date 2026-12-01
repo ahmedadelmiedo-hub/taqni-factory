@@ -114,7 +114,7 @@ def main():
     if DRY_RUN:
         print("DRY_RUN: skipping upload"); return
     yt = youtube()
-    vid = upload(yt, f"{OUT}/story.mp4", title, d["description"] + "\n\nلو عايز الحلقة الجاية، اشترك.", tags)
+    vid = upload(yt, f"{OUT}/story.mp4", title, d["description"] + "\n\nإفصاح: الصوت في هذا الفيديو مولّد بتقنية تحويل النص إلى كلام (صوت اصطناعي)، والرسوم مرسومة بالكود.", tags)
     url = f"https://www.youtube.com/watch?v={vid}"
     print("Uploaded:", url)
     if ksg.MODE == "edu":
@@ -129,7 +129,7 @@ def main():
         print("Thumbnail failed:", e)
     if MAKE_SHORT:
         sid = upload(yt, f"{OUT}/short.mp4", f"{title} #Shorts",
-                     f"{d['description']}\n\nالقصة كاملة: {url}\nلو عايز الحلقة الجاية، اشترك.\n#Shorts #قصص_أطفال", tags + ["Shorts"])
+                     f"{d['description']}\n\nالقصة كاملة: {url}\n#Shorts #قصص_أطفال\n\nإفصاح: الصوت في هذا الفيديو مولّد بتقنية تحويل النص إلى كلام (صوت اصطناعي)، والرسوم مرسومة بالكود.", tags + ["Shorts"])
         print("Short:", f"https://www.youtube.com/shorts/{sid}")
 
 
