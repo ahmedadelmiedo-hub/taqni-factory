@@ -85,14 +85,28 @@ def main():
     CINE = os.getenv("CINE_STYLE", "1") == "1" and d.get("style") != "vector"  # STYLE-CINE: approved cinematic 3D style for every scene
     VECTOR = ksg.MODE == "edu" and os.getenv("EDU_STYLE", "vector") == "vector"
     if CINE:
-        import kids_cine as kc
+        import glob as _g, shutil as _sh
+        premade = sorted(_g.glob("premade/scene_*.png") + _g.glob("premade/scene_*.jpg"))
         os.makedirs(OUT, exist_ok=True)
-        for i, s in enumerate(scenes):
-            imgs.append(kc.cine_scene(s.get("image_prompt") or s.get("on_screen") or title,
-                                      f"{OUT}/scene_{i:02d}.png", cast=s.get("cast"), obj=s.get("obj")))
-            print("cine image", i + 1, "/", len(scenes))
-        thumb_base = kc.thumb_base(f"{OUT}/thumb_base.png")
-        print("cine scenes:", len(imgs))
+        if len(premade) >= len(scenes):
+            # premade mode: frames generated beforehand via approved Gemini-web route (API free tier is 0)
+            for i in range(len(scenes)):
+                dst = f"{OUT}/scene_{i:02d}.png"
+                _sh.copy(premade[i], dst)
+                imgs.append(dst)
+                print("premade image", i + 1, "/", len(scenes))
+            thumb_src = "premade/thumb_base.png" if os.path.exists("premade/thumb_base.png") else premade[0]
+            thumb_base = f"{OUT}/thumb_base.png"
+            _sh.copy(thumb_src, thumb_base)
+            print("premade scenes:", len(imgs))
+        else:
+            import kids_cine as kc
+            for i, s in enumerate(scenes):
+                imgs.append(kc.cine_scene(s.get("image_prompt") or s.get("on_screen") or title,
+                                          f"{OUT}/scene_{i:02d}.png", cast=s.get("cast"), obj=s.get("obj")))
+                print("cine image", i + 1, "/", len(scenes))
+            thumb_base = kc.thumb_base(f"{OUT}/thumb_base.png")
+            print("cine scenes:", len(imgs))
     elif VECTOR:
         import kids_vector as kv
         os.makedirs(OUT, exist_ok=True)
