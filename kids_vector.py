@@ -261,15 +261,191 @@ def o_giraffe():
     d.arc((360, 215, 440, 265), 20, 160, fill=K, width=6)
     return im
 
+def o_soap():
+    im, d = _canvas(); P = (255, 175, 205); B = (225, 242, 255)
+    for (x, y, r) in [(300, 220, 45), (420, 160, 55), (530, 230, 40), (370, 260, 30)]: ell(d, x, y, r, r, B)
+    d.rounded_rectangle((170, 330, 630, 570), radius=90, fill=P)
+    d.rounded_rectangle((230, 380, 420, 430), radius=25, fill=(255, 210, 228))
+    return im
+def o_frog():
+    im, d = _canvas(); G = (110, 200, 90); L = (200, 240, 170)
+    d.polygon([(190, 560), (110, 640), (250, 640)], fill=G); d.polygon([(610, 560), (690, 640), (550, 640)], fill=G)
+    ell(d, 400, 520, 230, 170, G)
+    ell(d, 285, 310, 80, 85, G); ell(d, 515, 310, 80, 85, G)
+    _eye(d, 285, 300, 30); _eye(d, 515, 300, 30)
+    ell(d, 400, 560, 130, 90, L)
+    d.arc((280, 450, 520, 610), 20, 160, fill=K, width=9)
+    return im
+def o_tomato():
+    im, d = _canvas(); R = (240, 50, 45); G = (80, 170, 60)
+    ell(d, 400, 460, 250, 230, R)
+    for a in range(5): d.polygon([(400, 240), (400 + 130 * math.cos(a * 1.256 - .6), 240 + 110 * math.sin(a * 1.256 - .6)), (400 + 40 * math.cos(a * 1.256 + .7), 250 + 40 * math.sin(a * 1.256 + .7))], fill=G)
+    d.rectangle((388, 140, 412, 235), fill=G)
+    ell(d, 320, 380, 55, 75, (250, 120, 110))
+    return im
+def o_airplane():
+    im, d = _canvas(); W = (245, 248, 252); B = (90, 160, 235); R = (240, 80, 70)
+    d.rounded_rectangle((120, 380, 680, 480), radius=90, fill=W)
+    d.polygon([(300, 430), (420, 220), (500, 230), (440, 430)], fill=B)
+    d.polygon([(620, 400), (720, 300), (740, 330), (680, 430)], fill=R)
+    d.polygon([(120, 430), (60, 500), (160, 490)], fill=R)
+    for x in range(230, 560, 70): ell(d, x, 415, 20, 20, (150, 210, 250))
+    ell(d, 620, 415, 24, 24, (150, 210, 250))
+    return im
+def o_envelope():
+    im, d = _canvas(); W = (250, 250, 255); E = (150, 190, 240)
+    d.rounded_rectangle((130, 250, 670, 590), radius=30, fill=W, outline=E, width=14)
+    d.polygon([(140, 270), (400, 480), (660, 270), (660, 310), (400, 520), (140, 310)], fill=E)
+    return im
+def o_grapes():
+    im, d = _canvas(); P = (150, 80, 190); G = (90, 180, 70)
+    d.line((400, 130, 400, 220), fill=(110, 70, 30), width=12)
+    d.polygon([(400, 160), (500, 100), (520, 190), (420, 200)], fill=G)
+    for row, xs in enumerate([(280, 400, 520), (340, 460), (400,)]):
+        for x in xs: ell(d, x, 300 + row * 130, 75, 75, P)
+    ell(d, 330, 260, 25, 25, (200, 150, 220))
+    return im
+def o_gazelle():
+    im, d = _canvas(); T = (225, 175, 105); T2 = (200, 150, 85)
+    for x in (310, 510): d.rounded_rectangle((x - 20, 540, x + 20, 750), radius=16, fill=T2)
+    ell(d, 410, 460, 210, 140, T)
+    d.rounded_rectangle((540, 250, 630, 440), radius=45, fill=T)
+    ell(d, 605, 260, 80, 62, T); ell(d, 665, 275, 38, 28, T2)
+    d.line((575, 210, 545, 90), fill=(110, 75, 40), width=12); d.line((630, 205, 650, 85), fill=(110, 75, 40), width=12)
+    d.polygon([(555, 215), (500, 180), (545, 250)], fill=T2)
+    _eye(d, 600, 245, 16); d.arc((615, 275, 670, 310), 20, 160, fill=K, width=6)
+    d.polygon([(205, 440), (160, 500), (185, 530)], fill=T2)
+    ell(d, 380, 500, 120, 70, (250, 240, 225))
+    return im
+def o_strawberry():
+    im, d = _canvas(); R = (240, 55, 75); G = (80, 180, 70)
+    ell(d, 400, 430, 220, 200, R); d.polygon([(195, 480), (605, 480), (400, 720)], fill=R)
+    for a in range(5): d.polygon([(400, 235), (400 + 120 * math.cos(a * 1.256 - .5), 235 + 100 * math.sin(a * 1.256 - .5)), (400 + 35 * math.cos(a * 1.256 + .8), 245 + 35 * math.sin(a * 1.256 + .8))], fill=G)
+    d.rectangle((390, 150, 410, 230), fill=G)
+    r = random.Random(9)
+    for _ in range(16): ell(d, r.randint(260, 540), r.randint(320, 620), 8, 11, (255, 225, 90))
+    return im
+def o_butterfly():
+    im, d = _canvas(); P = (255, 130, 180); B = (140, 190, 255)
+    ell(d, 245, 330, 150, 130, P); ell(d, 555, 330, 150, 130, P)
+    ell(d, 265, 520, 120, 100, B); ell(d, 535, 520, 120, 100, B)
+    ell(d, 245, 330, 70, 60, (255, 200, 225)); ell(d, 555, 330, 70, 60, (255, 200, 225))
+    ell(d, 400, 420, 45, 150, (60, 45, 60))
+    ell(d, 400, 250, 42, 42, (60, 45, 60))
+    d.arc((360, 170, 400, 240), 100, 200, fill=K, width=6); d.arc((400, 170, 440, 240), 340, 80, fill=K, width=6)
+    ell(d, 355, 175, 8, 8, K); ell(d, 445, 175, 8, 8, K)
+    return im
+def o_moon():
+    im, d = _canvas(); Y = (255, 220, 90)
+    ell(d, 400, 400, 260, 260, Y)
+    for (x, y, r) in [(300, 300, 40), (470, 380, 55), (350, 500, 35), (500, 530, 28)]: ell(d, x, y, r, r, (240, 195, 65))
+    _eye(d, 340, 370, 22); _eye(d, 470, 370, 22); d.arc((340, 420, 470, 510), 20, 160, fill=K, width=8)
+    return im
+def o_crescent():
+    im, d = _canvas(); Y = (255, 220, 90)
+    mask = Image.new("L", (800, 800), 0); m = ImageDraw.Draw(mask)
+    m.ellipse((170, 120, 630, 680), fill=255); m.ellipse((330, 60, 720, 620), fill=0)
+    y = Image.new("RGBA", (800, 800), Y + (255,)); y.putalpha(mask)
+    im.alpha_composite(y)
+    for (x, y2, r) in [(620, 180, 14), (680, 300, 10), (180, 700, 12)]: ell(d, x, y2, r, r, (255, 240, 170))
+    return im
+def o_monkey():
+    im, d = _canvas(); B = (150, 100, 60); L = (235, 200, 160)
+    ell(d, 400, 640, 190, 150, B)
+    ell(d, 165, 360, 70, 85, B); ell(d, 165, 360, 36, 48, L); ell(d, 635, 360, 70, 85, B); ell(d, 635, 360, 36, 48, L)
+    ell(d, 400, 380, 220, 210, B)
+    ell(d, 400, 430, 150, 130, L); ell(d, 400, 320, 130, 80, L)
+    _eye(d, 330, 330); _eye(d, 470, 330)
+    ell(d, 385, 410, 9, 9, K); ell(d, 415, 410, 9, 9, K)
+    d.arc((350, 430, 450, 500), 20, 160, fill=K, width=7)
+    return im
+def o_book():
+    im, d = _canvas(); R = (230, 80, 80); W = (252, 250, 240)
+    d.rounded_rectangle((200, 160, 620, 640), radius=20, fill=R)
+    d.rounded_rectangle((230, 190, 590, 610), radius=10, fill=W)
+    d.rectangle((200, 160, 280, 640), fill=R)
+    d.rectangle((330, 300, 570, 315), fill=(200, 200, 200)); d.rectangle((330, 360, 570, 375), fill=(200, 200, 200)); d.rectangle((330, 420, 500, 435), fill=(200, 200, 200))
+    d.polygon([(480, 160), (530, 160), (530, 300), (505, 270), (480, 300)], fill=(255, 210, 60))
+    return im
+def o_dog():
+    im, d = _canvas(); B = (200, 150, 95); L = (240, 215, 180)
+    ell(d, 400, 620, 210, 170, B)
+    ell(d, 190, 330, 65, 150, (150, 105, 55)); ell(d, 610, 330, 65, 150, (150, 105, 55))
+    ell(d, 400, 400, 230, 210, B)
+    ell(d, 400, 480, 130, 100, L)
+    _eye(d, 320, 360); _eye(d, 480, 360)
+    ell(d, 400, 450, 32, 24, K)
+    d.arc((360, 480, 400, 540), 10, 150, fill=K, width=7); d.arc((400, 480, 440, 540), 30, 170, fill=K, width=7)
+    d.pieslice((375, 500, 425, 580), 0, 180, fill=(255, 130, 140))
+    return im
+def o_lemon():
+    im, d = _canvas(); Y = (255, 220, 50); G = (90, 180, 70)
+    ell(d, 400, 430, 250, 190, Y); ell(d, 160, 430, 30, 25, Y); ell(d, 640, 430, 30, 25, Y)
+    d.polygon([(560, 300), (680, 230), (690, 320), (580, 340)], fill=G)
+    ell(d, 330, 370, 60, 40, (255, 240, 150))
+    return im
+def o_umbrella():
+    im, d = _canvas(); cols = [(240, 80, 80), (255, 210, 60), (90, 170, 250), (255, 150, 190)]
+    for i in range(4): d.pieslice((120, 160, 680, 720), 180 + i * 45, 225 + i * 45, fill=cols[i])
+    for x in range(207, 700, 87): d.pieslice((x - 45, 470, x + 45, 560), 0, 180, fill=(245, 248, 255))
+    d.line((400, 170, 400, 620), fill=K, width=10)
+    d.arc((340, 580, 460, 700), 0, 180, fill=K, width=12)
+    ell(d, 400, 155, 14, 14, K)
+    return im
+def o_bee():
+    im, d = _canvas(); Y = (255, 210, 50)
+    ell(d, 300, 260, 110, 80, (235, 245, 255, 220)); ell(d, 480, 260, 110, 80, (235, 245, 255, 220))
+    ell(d, 400, 480, 220, 170, Y)
+    for xx in (340, 460): d.pieslice((xx - 80, 320, xx + 80, 640), 270, 90, fill=K)
+    ell(d, 260, 430, 80, 80, Y)
+    _eye(d, 240, 420, 20); d.arc((220, 440, 290, 490), 20, 160, fill=K, width=6)
+    d.line((240, 350, 220, 300), fill=K, width=6); d.line((280, 350, 300, 300), fill=K, width=6)
+    ell(d, 218, 295, 8, 8, K); ell(d, 302, 295, 8, 8, K)
+    d.polygon([(610, 470), (680, 490), (610, 510)], fill=K)
+    return im
+def o_pumpkin():
+    im, d = _canvas(); O = (255, 145, 45); O2 = (235, 120, 30)
+    ell(d, 400, 460, 250, 210, O)
+    for xx in (280, 400, 520): d.arc((xx - 110, 270, xx + 110, 650), 270, 90, fill=O2, width=7)
+    for xx in (280, 400, 520): d.arc((xx - 110, 270, xx + 110, 650), 90, 270, fill=O2, width=7)
+    d.rounded_rectangle((385, 170, 415, 280), radius=12, fill=(110, 140, 60))
+    d.polygon([(415, 230), (500, 180), (510, 250), (425, 270)], fill=(90, 180, 70))
+    return im
+def o_turtle():
+    im, d = _canvas(); G = (100, 180, 90); G2 = (70, 150, 70); L = (220, 240, 180)
+    ell(d, 400, 520, 250, 170, G); d.pieslice((160, 360, 640, 760), 180, 360, fill=G2)
+    for (x, y) in [(330, 470), (470, 470), (400, 540)]:
+        pts = [(x + 45 * math.cos(a * 1.047), y + 45 * math.sin(a * 1.047)) for a in range(6)]; d.polygon(pts, outline=L, width=6)
+    ell(d, 640, 500, 75, 65, G); _eye(d, 655, 480, 16); d.arc((640, 505, 695, 545), 20, 160, fill=K, width=6)
+    for x in (260, 480): ell(d, x, 660, 55, 35, G)
+    d.polygon([(155, 520), (110, 550), (155, 565)], fill=G)
+    return im
+def o_bird():
+    im, d = _canvas(); B = (120, 180, 250); L = (220, 240, 255); O = (255, 170, 50)
+    ell(d, 400, 480, 210, 180, B); ell(d, 380, 530, 120, 90, L)
+    ell(d, 340, 300, 120, 110, B)
+    d.polygon([(220, 300), (120, 325), (220, 355)], fill=O)
+    _eye(d, 330, 285, 22)
+    d.polygon([(590, 450), (720, 380), (700, 500)], fill=B)
+    d.arc((300, 460, 500, 580), 200, 340, fill=(90, 150, 220), width=10)
+    d.line((380, 660, 380, 720), fill=O, width=8); d.line((430, 660, 430, 720), fill=O, width=8)
+    return im
+
 OBJ = {"rabbit": o_rabbit, "duck": o_duck, "apple": o_apple, "banana": o_banana, "star": o_star, "ball": o_ball, "flower": o_flower, "fish": o_fish,
        "cat": o_cat, "tree": o_tree, "sun": o_sun, "house": o_house, "heart": o_heart, "car": o_car, "fox": o_fox, "corn": o_corn, "pomegranate": o_pomegranate, "sand": o_sand, "camel": o_camel,
        "carrot": o_carrot, "horse": o_horse, "whale": o_whale, "sheep": o_sheep, "bread": o_bread, "rooster": o_rooster,
-       "bear": o_bear, "giraffe": o_giraffe}
+       "bear": o_bear, "giraffe": o_giraffe, "soap": o_soap, "frog": o_frog, "tomato": o_tomato, "airplane": o_airplane,
+       "envelope": o_envelope, "grapes": o_grapes, "gazelle": o_gazelle, "strawberry": o_strawberry, "butterfly": o_butterfly,
+       "moon": o_moon, "crescent": o_crescent, "monkey": o_monkey, "book": o_book, "dog": o_dog, "lemon": o_lemon,
+       "umbrella": o_umbrella, "bee": o_bee, "pumpkin": o_pumpkin, "turtle": o_turtle, "bird": o_bird}
 # Arabic word -> object (checked first, so the picture always matches the printed word)
 AR = {"أرنب": "rabbit", "ارنب": "rabbit", "بطة": "duck", "بط": "duck", "تفاح": "apple", "تفاحة": "apple", "ثعلب": "fox", "موز": "banana", "نجمة": "star",
       "كرة": "ball", "زهرة": "flower", "وردة": "flower", "سمكة": "fish", "قطة": "cat", "شجرة": "tree", "شمس": "sun", "بيت": "house", "قلب": "heart", "سيارة": "car", "ذرة": "corn", "رمان": "pomegranate", "رمل": "sand", "جمل": "camel",
       "جزر": "carrot", "جزرة": "carrot", "حصان": "horse", "حوت": "whale", "خروف": "sheep", "خبز": "bread", "ديك": "rooster",
-      "دب": "bear", "دبدوب": "bear", "زرافة": "giraffe"}
+      "دب": "bear", "دبدوب": "bear", "زرافة": "giraffe", "صابون": "soap", "ضفدع": "frog", "طماطم": "tomato", "طائرة": "airplane",
+      "ظرف": "envelope", "عنب": "grapes", "غزال": "gazelle", "غزالة": "gazelle", "فراولة": "strawberry", "فراشة": "butterfly",
+      "قمر": "moon", "هلال": "crescent", "قرد": "monkey", "كتاب": "book", "كلب": "dog", "ليمون": "lemon", "مظلة": "umbrella",
+      "نحلة": "bee", "يقطين": "pumpkin", "سلحفاة": "turtle", "عصفورة": "bird", "عصفور": "bird"}
 def pick_obj(on_screen, obj=None):
     # forced match: the picture always follows the printed word first
     for w, k in AR.items():
