@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مجلة حكايات جدو</title>
+<style>
+@font-face { font-family:'Marhey'; src:url('fonts/Marhey.ttf') format('truetype-variations'); font-weight:300 700; }
+@font-face { font-family:'Cairo'; src:url('fonts/Cairo.ttf') format('truetype-variations'); font-weight:200 1000; }
+@page { size: A4; margin: 0; }
+* { margin:0; padding:0; box-sizing:border-box; }
+:root{
+  --purple:#24003C; --pink:#F0609C; --yellow:#FCD830;
+  --cream:#FFFBF0; --pale:#FCF0C0; --pill:#D9F2F2;
+}
+body { font-family:'Cairo',sans-serif; background:#fff; }
+.page {
+  width:210mm; height:297mm; background:var(--cream);
+  page-break-after:always; position:relative; overflow:hidden;
+  display:flex; flex-direction:column;
+}
+.page:last-child { page-break-after:auto; }
+
+/* ===== header / footer (inner pages) ===== */
+.masthead {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:8mm 10mm 4mm; border-bottom:1.2mm solid var(--purple);
+}
+.masthead .brand { font-family:'Marhey'; font-weight:700; font-size:24px; color:var(--purple); }
+.masthead .issue { font-size:15px; font-weight:600; color:#6B5B7E; }
+.pill {
+  font-family:'Marhey'; font-weight:600; font-size:19px; color:var(--purple);
+  background:var(--pill); border:1mm solid var(--purple); border-radius:99px;
+  padding:1mm 9mm 2.5mm;
+}
+.mastfoot {
+  margin-top:auto; border-top:1.2mm solid var(--purple);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:3.5mm 10mm 4mm;
+}
+.mastfoot .fb { font-family:'Marhey'; font-weight:600; font-size:15px; color:#6B5B7E; }
+.mastfoot .pn {
+  width:12mm; height:12mm; border-radius:50%; background:var(--pink);
+  color:#fff; font-family:'Marhey'; font-weight:700; font-size:20px;
+  display:flex; align-items:center; justify-content:center; padding-top:1.5mm;
+}
+.content { padding:6mm 10mm; display:flex; flex-direction:column; gap:5mm; }
+
+/* ===== illustration frame ===== */
+.illu { border:1mm solid var(--purple); border-radius:6mm; overflow:hidden; }
+.illu img { width:100%; height:100%; object-fit:cover; display:block; }
+
+h1.story-title {
+  font-family:'Marhey'; font-weight:700; font-size:44px; color:var(--purple);
+  text-align:center; line-height:1.3;
+}
+.underline-pink { position:relative; display:inline-block; }
+.underline-pink::after {
+  content:''; position:absolute; right:0; left:0; bottom:-1mm; height:2mm;
+  background:var(--pink); border-radius:2mm;
+}
+.story-body { font-size:19.5px; font-weight:600; color:var(--purple); line-height:2.05; text-align:center; }
+.thinkbox {
+  background:var(--pale); border:1mm solid var(--purple); border-radius:5mm;
+  padding:4mm 6mm; font-family:'Marhey'; font-weight:600; font-size:19px; color:var(--purple);
+}
+
+/* ===== letters page ===== */
+.letter-row { display:flex; align-items:center; justify-content:space-between; padding:0 4mm; }
+.letter-meta h2 { font-family:'Marhey'; font-weight:700; font-size:38px; color:var(--purple); }
+.letter-meta p { font-size:18px; font-weight:600; color:#6B5B7E; max-width:70mm; line-height:1.8; }
+.letter-circle {
+  width:52mm; height:52mm; border-radius:50%; background:var(--yellow);
+  border:1.2mm solid var(--purple); display:flex; align-items:center; justify-content:center;
+  font-family:'Marhey'; font-weight:700; font-size:110px; color:var(--purple); padding-top:6mm;
+}
+.cards3 { display:flex; gap:6mm; justify-content:space-between; }
+.wcard {
+  flex:1; background:#fff; border:1mm solid var(--purple); border-radius:5mm;
+  overflow:hidden; display:flex; flex-direction:column;
+}
+.wcard .wi { height:42mm; }
+.wcard .wi img { width:100%; height:100%; object-fit:cover; }
+.wcard .ww { text-align:center; padding:2.5mm 0 4mm; }
+.wcard .ww span {
+  font-family:'Marhey'; font-weight:700; font-size:24px; color:var(--purple);
+  background:linear-gradient(transparent 55%, rgba(240,96,156,.55) 55%);
+  padding:0 2mm;
+}
+.tracebox {
+  border:1mm solid var(--purple); border-radius:5mm; background:#fff;
+  padding:4mm 6mm 5mm; position:relative; min-height:48mm;
+}
+.tracebox h3 { font-family:'Marhey'; font-weight:600; font-size:20px; color:var(--purple); }
+.tracebox .ghost {
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font-family:'Marhey'; font-weight:700; font-size:110px; color:#E9DEF2; padding-top:6mm;
+}
+.tracebox .baseline { position:absolute; right:14mm; left:14mm; bottom:13mm; border-bottom:.6mm solid #B9A8CC; }
+.tracebox .hint { position:absolute; left:14mm; bottom:4mm; font-size:12px; color:#B9A8CC; font-weight:600; }
+
+/* ===== numbers page ===== */
+.count-row { display:flex; align-items:center; justify-content:space-between; padding:0 4mm; }
+.count-meta h2 { font-family:'Marhey'; font-weight:700; font-size:38px; color:var(--purple); }
+.count-meta p { font-size:18px; font-weight:600; color:#6B5B7E; max-width:80mm; line-height:1.8; }
+.count-circle {
+  width:52mm; height:52mm; border-radius:50%; background:#fff;
+  border:1.2mm solid var(--purple); display:flex; align-items:center; justify-content:center;
+  font-family:'Marhey'; font-weight:700; font-size:95px; color:var(--pink); padding-top:5mm;
+}
+.panel {
+  background:#fff; border:1mm solid var(--purple); border-radius:5mm; padding:4mm 6mm 6mm;
+}
+.panel h3 { font-family:'Marhey'; font-weight:600; font-size:21px; color:var(--purple); text-align:center; margin-bottom:3mm; }
+.colors-row { display:flex; justify-content:center; gap:12mm; }
+.cc { text-align:center; }
+.cc .dot { width:24mm; height:24mm; border-radius:50%; border:1mm solid var(--purple); margin:0 auto 1.5mm; }
+.cc .cn { font-family:'Marhey'; font-weight:600; font-size:19px; color:var(--purple); }
+.hr { border:none; border-top:.5mm solid #D9CBE6; margin:4mm 8mm; }
+.paint-row { display:flex; justify-content:center; gap:12mm; }
+.paint-row .dot { width:24mm; height:24mm; border-radius:50%; border:1mm solid var(--purple); background:#fff; }
+
+/* ===== games page ===== */
+.game { background:#fff; border:1mm solid var(--purple); border-radius:5mm; padding:4mm 6mm 5mm; position:relative; }
+.game h3 { font-family:'Marhey'; font-weight:600; font-size:20px; color:var(--purple); text-align:center; margin-bottom:2mm; }
+.badge {
+  position:absolute; top:-6mm; left:8mm; width:12mm; height:12mm; border-radius:50%;
+  background:var(--pink); border:.8mm solid var(--purple); color:#fff;
+  font-family:'Marhey'; font-weight:700; font-size:19px; display:flex; align-items:center; justify-content:center; padding-top:1.5mm;
+}
+.maze { width:100%; height:52mm; }
+.match-row { display:flex; align-items:center; justify-content:space-between; padding:0 8mm; }
+.mwords { display:flex; flex-direction:column; gap:7mm; }
+.mwords .chip {
+  background:var(--pale); border:1mm solid var(--purple); border-radius:3mm;
+  font-family:'Marhey'; font-weight:700; font-size:22px; color:var(--purple);
+  padding:1.5mm 8mm 3.5mm; text-align:center; min-width:44mm;
+}
+.mdots { display:flex; gap:6mm; }
+.mdots .col { display:flex; flex-direction:column; gap:12.5mm; padding:4mm 0; }
+.mdots .d { width:4mm; height:4mm; border-radius:50%; background:var(--pink); border:.6mm solid var(--purple); }
+.mpics { display:flex; flex-direction:column; gap:4mm; }
+.mpics .p { width:24mm; height:20mm; border:1mm solid var(--purple); border-radius:2.5mm; overflow:hidden; background:#fff; }
+.mpics .p img { width:100%; height:100%; object-fit:cover; }
+.diff-row { display:flex; gap:6mm; justify-content:center; }
+.diff-row .dimg { width:78mm; height:34mm; border:1mm solid var(--purple); border-radius:3mm; overflow:hidden; }
+.diff-row .dimg img { width:100%; height:100%; object-fit:cover; }
+
+/* ===== cover ===== */
+.cover { padding:0; }
+.cover .sky { position:absolute; inset:0 0 62% 0; background:linear-gradient(#FFE9C7,#FFFBF0); }
+.cover .hero { position:absolute; left:0; right:0; top:34%; height:34%; }
+.cover .hero img { width:100%; height:100%; object-fit:cover; }
+.cover .hero::before { content:''; position:absolute; inset:0 0 auto 0; height:22mm; background:linear-gradient(#FFFBF0, transparent); z-index:2; }
+.cover .titles { position:absolute; top:9mm; right:0; left:0; text-align:center; z-index:3; }
+.cover .kicker {
+  display:inline-block; background:var(--pink); color:var(--yellow);
+  font-family:'Marhey'; font-weight:600; font-size:21px; border-radius:99px; padding:1.5mm 8mm 3.5mm;
+}
+.cover h1 {
+  font-family:'Marhey'; font-weight:700; font-size:86px; margin-top:2mm;
+  color:var(--yellow); -webkit-text-stroke:2.4mm var(--purple); paint-order:stroke fill;
+  line-height:1.15;
+}
+.cover .sub { font-family:'Marhey'; font-weight:700; font-size:27px; color:var(--purple); margin-top:1mm; }
+.cover .iss {
+  display:inline-block; margin-top:3mm; background:#fff; border:1mm solid var(--purple);
+  border-radius:99px; font-family:'Marhey'; font-weight:700; font-size:21px; color:var(--purple);
+  padding:1mm 9mm 2.5mm;
+}
+.cover .inthis {
+  position:absolute; right:12mm; left:12mm; bottom:10mm; z-index:3;
+  background:rgba(255,251,240,.93); border:1mm solid var(--purple); border-radius:5mm; padding:4mm 7mm 5mm;
+}
+.cover .inthis h4 { font-family:'Marhey'; font-weight:700; font-size:20px; color:var(--pink); margin-bottom:1.5mm; }
+.cover .inthis li {
+  font-family:'Marhey'; font-weight:600; font-size:19px; color:var(--purple);
+  list-style:none; padding-right:6mm; position:relative; line-height:1.9;
+}
+.cover .inthis li::before { content:''; position:absolute; right:0; top:4.4mm; width:3mm; height:3mm; border-radius:50%; background:var(--pink); }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section class="page cover" id="cover">
+  <div class="sky"></div>
+  <div class="hero"><img src="assets/cover_hero.png" alt=""></div>
+  <div class="titles">
+    <span class="kicker">مجلة أطفال</span>
+    <h1>حكايات جدو</h1>
+    <div class="sub">قصص وحروف وألوان وألعاب</div>
+    <div><span class="iss">العدد ١</span></div>
+  </div>
+  <div class="inthis">
+    <h4>في العدد</h4>
+    <ul>
+      <li>قصة لولو والبالونة الحمرا</li>
+      <li>حرف الباء وأصدقاء الباء</li>
+      <li>العب مع جدو: متاهة وألغاز</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ STORY ============ -->
+<section class="page">
+  <div class="masthead">
+    <span class="brand">مجلة حكايات جدو</span>
+    <span class="pill">قصة</span>
+    <span class="issue">العدد ١</span>
+  </div>
+  <div class="content">
+    <div class="illu" style="height:88mm"><img src="assets/story_header.png" alt=""></div>
+    <h1 class="story-title">لولو <span class="underline-pink">والبالونة</span> الحمرا</h1>
+    <p class="story-body" id="story-text"></p>
+    <div class="thinkbox">فكّر مع جدو: البالونة ليه بتطير فوق؟</div>
+  </div>
+  <div class="mastfoot">
+    <span class="fb">حكايات جدو</span>
+    <span class="pn">٣</span>
+    <span class="fb">صفحة ٣ من ١٢</span>
+  </div>
+</section>
+
+<!-- ============ LETTERS ============ -->
+<section class="page">
+  <div class="masthead">
+    <span class="brand">مجلة حكايات جدو</span>
+    <span class="pill">حروف</span>
+    <span class="issue">العدد ١</span>
+  </div>
+  <div class="content">
+    <div class="illu" style="height:70mm"><img src="assets/letters_header.png" alt=""></div>
+    <div class="letter-row">
+      <div class="letter-meta">
+        <h2>حرف الباء</h2>
+        <p>قُل الكلمة مع جدو وبصّ على الصورة</p>
+      </div>
+      <div class="letter-circle">ب</div>
+    </div>
+    <div class="cards3">
+      <div class="wcard"><div class="wi"><img src="assets/card_batta.png"></div><div class="ww"><span>بطة</span></div></div>
+      <div class="wcard"><div class="wi"><img src="assets/card_bet.png"></div><div class="ww"><span>بيت</span></div></div>
+      <div class="wcard"><div class="wi"><img src="assets/card_balloon.png"></div><div class="ww"><span>بالونة</span></div></div>
+    </div>
+    <div class="tracebox">
+      <h3>جرّب تكتب الباء</h3>
+      <div class="ghost">ب</div>
+      <div class="baseline"></div>
+      <div class="hint">اكتب على الخط</div>
+    </div>
+  </div>
+  <div class="mastfoot">
+    <span class="fb">حكايات جدو</span>
+    <span class="pn">٥</span>
+    <span class="fb">صفحة ٥ من ١٢</span>
+  </div>
+</section>
+
+<!-- ============ NUMBERS/COLORS ============ -->
+<section class="page">
+  <div class="masthead">
+    <span class="brand">مجلة حكايات جدو</span>
+    <span class="pill">ألوان وأرقام</span>
+    <span class="issue">العدد ١</span>
+  </div>
+  <div class="content">
+    <div class="illu" style="height:70mm"><img src="assets/numbers_header.png" alt=""></div>
+    <div class="count-row">
+      <div class="count-meta">
+        <h2>عدّ مع بيبو</h2>
+        <p>بص على النجوم اللي في الصورة وعدّهم بصوت عالي</p>
+      </div>
+      <div class="count-circle">٣</div>
+    </div>
+    <div class="panel">
+      <h3>ألوان نتعلّمها</h3>
+      <div class="colors-row">
+        <div class="cc"><div class="dot" style="background:#E53935"></div><div class="cn">أحمر</div></div>
+        <div class="cc"><div class="dot" style="background:#2E6BD8"></div><div class="cn">أزرق</div></div>
+        <div class="cc"><div class="dot" style="background:#FCD830"></div><div class="cn">أصفر</div></div>
+        <div class="cc"><div class="dot" style="background:#43A047"></div><div class="cn">أخضر</div></div>
+      </div>
+      <hr class="hr">
+      <h3>لوّن الدواير بنفس اللون</h3>
+      <div class="paint-row">
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      </div>
+    </div>
+  </div>
+  <div class="mastfoot">
+    <span class="fb">حكايات جدو</span>
+    <span class="pn">٧</span>
+    <span class="fb">صفحة ٧ من ١٢</span>
+  </div>
+</section>
+
+<!-- ============ GAMES ============ -->
+<section class="page">
+  <div class="masthead">
+    <span class="brand">مجلة حكايات جدو</span>
+    <span class="pill">ألعاب وألغاز</span>
+    <span class="issue">العدد ١</span>
+  </div>
+  <div class="content" style="gap:6mm">
+    <div class="illu" style="height:55mm"><img src="assets/games_header.png" alt=""></div>
+    <div class="game">
+      <span class="badge">١</span>
+      <h3>متاهة: وصّل لولو بالنجمة</h3>
+      <svg class="maze" viewBox="0 0 700 190" xmlns="http://www.w3.org/2000/svg">
+        <g stroke="#24003C" stroke-width="7" fill="none" stroke-linecap="round">
+          <path d="M60 10 H690 V180 H120"/>
+          <path d="M60 10 V120"/>
+          <path d="M150 60 H320 V110"/>
+          <path d="M150 60 V130 H250"/>
+          <path d="M320 10 V60"/>
+          <path d="M400 50 V120 H320"/>
+          <path d="M400 50 H540 V110"/>
+          <path d="M540 10 V50"/>
+          <path d="M610 60 V140 H480"/>
+          <path d="M180 180 V140 H300"/>
+          <path d="M640 180 V130"/>
+          <path d="M640 130 H560"/>
+        </g>
+        <text x="30" y="150" font-size="42">🦊</text>
+        <path d="M655 55 l7 14 15 2 -11 10 3 15 -14 -8 -14 8 3 -15 -11 -10 15 -2 z" fill="#FCD830" stroke="#24003C" stroke-width="3"/>
+      </svg>
+    </div>
+    <div class="game">
+      <span class="badge">٢</span>
+      <h3>وصّل الصورة بالكلمة</h3>
+      <div class="match-row">
+        <div class="mpics">
+          <div class="p"><img src="assets/card_batta.png"></div>
+          <div class="p"><img src="assets/card_bet.png"></div>
+          <div class="p"><img src="assets/card_balloon.png"></div>
+        </div>
+        <div class="mdots">
+          <div class="col"><span class="d"></span><span class="d"></span><span class="d"></span></div>
+          <div class="col"><span class="d"></span><span class="d"></span><span class="d"></span></div>
+        </div>
+        <div class="mwords">
+          <span class="chip">بطة</span>
+          <span class="chip">بيت</span>
+          <span class="chip">بالونة</span>
+        </div>
+      </div>
+    </div>
+    <div class="game">
+      <span class="badge">٣</span>
+      <h3>دوّر على ٣ اختلافات</h3>
+      <div class="diff-row">
+        <div class="dimg"><img src="assets/diff_a.png"></div>
+        <div class="dimg"><img src="assets/diff_b.png"></div>
+      </div>
+    </div>
+  </div>
+  <div class="mastfoot">
+    <span class="fb">حكايات جدو</span>
+    <span class="pn">٩</span>
+    <span class="fb">صفحة ٩ من ١٢</span>
+  </div>
+</section>
+
+<script>
+// Issue content lives here; swap this object per issue to regenerate the magazine.
+const ISSUE = {
+  storyText: `في صباحٍ جميل، كان لولو الثعلب يلعب في الحديقة الخضراء ببالونته الحمراء. قفز فرحًا وقال: «يا لهذه البالونة الجميلة!»
+فجأة، هبّت ريحٌ قوية، وحملت البالونة بعيدًا في السماء. حزن لولو وقال: «بالونتي! ذهبت بالونتي!»
+جاء بيبو الفيل اللطيف مسرعًا وقال: «لا تحزن يا لولو، الصديق يساعد صديقه.»
+مدّ بيبو خرطومه الطويل نحو البالونة العالقة فوق الشجرة، والتقطها برفقٍ وعناية. صفّق لولو فرحًا: «أحسنت يا بيبو!»
+ربط لولو البالونة بخيطٍ متماسك، وقال: «شكرًا يا بيبو، أنت صديقي الحقيقي!» ولعب الصديقان معًا حتى المساء.`
+};
+document.getElementById('story-text').innerText = ISSUE.storyText;
+</script>
+</body>
+</html>
