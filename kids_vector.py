@@ -678,7 +678,7 @@ AR = {"أرنب": "rabbit", "ارنب": "rabbit", "بطة": "duck", "بط": "duc
       "برتقال": "orange", "برتقالة": "orange", "كعكة": "cake", "كيكة": "cake", "آيس كريم": "icecream", "ايس كريم": "icecream", "حليب": "milk", "لبن": "milk"}
 def pick_obj(on_screen, obj=None):
     # forced match: the picture always follows the printed word first
-    for w, k in AR.items():
+    for w, k in sorted(AR.items(), key=lambda kv: -len(kv[0])):
         if w in (on_screen or ""): return k
     if obj in OBJ:
         print(f"[shape-guard] on_screen {on_screen!r} has no drawable word; using obj={obj}")
