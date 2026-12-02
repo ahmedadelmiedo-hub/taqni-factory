@@ -8,7 +8,7 @@ yt = build("youtube", "v3", credentials=creds)
 body = {
     "snippet": {
         "title": os.environ["TITLE"][:95],
-        "description": os.environ.get("DESC", ""),
+        "description": os.environ.get("DESC", "").replace("\\n", "\n"),
         "categoryId": "28",
         "defaultLanguage": "ar",
         "defaultAudioLanguage": "ar",
