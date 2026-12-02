@@ -1,0 +1,92 @@
+{
+ "title": "أنشودة الحروف الممتعة: جيم حاء خاء دال",
+ "description": "أنشودة تعليمية للأطفال مع لولو وبيبو: نتعلم حروف الجيم والحاء والخاء والدال، ومع كل حرف كلمة وصورة.\nنغني ونتعلم ونردد الكلمات معًا.",
+ "tags": [
+  "حروف الهجاء",
+  "تعليم الحروف",
+  "أناشيد أطفال",
+  "جيم",
+  "حاء",
+  "خاء",
+  "دال",
+  "لولو وبيبو"
+ ],
+ "hook_title": "هيا نتعلم الحروف",
+ "thumbnail_text": "حروف ج ح خ د",
+ "thumbnail_prompt": "Lulu smiling and pointing at the main lesson object, medium shot",
+ "style": "vector",
+ "scenes": [
+  {
+   "narration": "مرحبًا يا أصدقائي، أنا لولو ومعي صديقي بيبو. اليوم نتعلم أربعة حروف جميلة. الحرف الأول هو الجيم. جيم، جيم، جمل. الجمل كبير وطيب، ويمشي في الصحراء.",
+   "on_screen": "ج: جمل",
+   "obj": "camel",
+   "count": 1,
+   "image_prompt": "Lulu the fox and Bibo the elephant happily presenting the camel, big and clear, bright cheerful meadow, no text",
+   "search": "camel"
+  },
+  {
+   "narration": "جيم جيم جمل، جمل. ما أطيب هذا الجمل! يحمل الأمتعة، ويصبر على العطش. نقول معًا: جيم، جمل.",
+   "on_screen": "ج: جمل",
+   "obj": "camel",
+   "count": 1,
+   "image_prompt": "Lulu the fox and Bibo the elephant happily presenting the camel, big and clear, bright cheerful meadow, no text",
+   "search": "camel"
+  },
+  {
+   "narration": "والآن الحرف الثاني، هو الحاء. حاء، حاء، حوت. الحوت كبير جدًا، ويسبح في البحر الأزرق.",
+   "on_screen": "ح: حوت",
+   "obj": "whale",
+   "count": 1,
+   "image_prompt": "Lulu the fox and Bibo the elephant happily presenting the whale, big and clear, bright cheerful meadow, no text",
+   "search": "whale"
+  },
+  {
+   "narration": "حاء حاء حوت، حوت. ما أجمل هذا الحوت! يسبح مع أصدقائه في البحر. نقول معًا: حاء، حوت.",
+   "on_screen": "ح: حوت",
+   "obj": "whale",
+   "count": 1,
+   "image_prompt": "Lulu the fox and Bibo the elephant happily presenting the whale, big and clear, bright cheerful meadow, no text",
+   "search": "whale"
+  },
+  {
+   "narration": "الحرف الثالث هو الخاء. خاء، خاء، خروف. الخروف صوفه ناعم وأبيض، ويأكل العشب الأخضر.",
+   "on_screen": "خ: خروف",
+   "obj": "sheep",
+   "count": 1,
+   "image_prompt": "Lulu the fox and Bibo the elephant happily presenting the sheep, big and clear, bright cheerful meadow, no text",
+   "search": "sheep"
+  },
+  {
+   "narration": "خاء خاء خروف، خروف. ما ألطف هذا الخروف! نحبه ونعتني به. نقول معًا: خاء، خروف.",
+   "on_screen": "خ: خروف",
+   "obj": "sheep",
+   "count": 1,
+   "image_prompt": "Lulu the fox and Bibo the elephant happily presenting the sheep, big and clear, bright cheerful meadow, no text",
+   "search": "sheep"
+  },
+  {
+   "narration": "والحرف الرابع هو الدال. دال، دال، ديك. الديك يصيح في الصباح، فنستيقظ ونبدأ يومنا بنشاط.",
+   "on_screen": "د: ديك",
+   "obj": "rooster",
+   "count": 1,
+   "image_prompt": "Lulu the fox and Bibo the elephant happily presenting the rooster, big and clear, bright cheerful meadow, no text",
+   "search": "rooster"
+  },
+  {
+   "narration": "دال دال ديك، ديك. ما أجمل هذا الديك! له ريش ملون وتاج أحمر. نقول معًا: دال، ديك.",
+   "on_screen": "د: ديك",
+   "obj": "rooster",
+   "count": 1,
+   "image_prompt": "Lulu the fox and Bibo the elephant happily presenting the rooster, big and clear, bright cheerful meadow, no text",
+   "search": "rooster"
+  },
+  {
+   "narration": "تذكرنا اليوم: جيم جمل، وحاء حوت، وخاء خروف، ودال ديك. أحسنتم يا أبطال! شكرًا لكم يا أصدقائي، وإلى اللقاء.",
+   "on_screen": "إلى اللقاء",
+   "obj": "heart",
+   "count": 1,
+   "image_prompt": "Lulu the fox and Bibo the elephant happily presenting the heart, big and clear, bright cheerful meadow, no text",
+   "search": "heart"
+  }
+ ]
+}

@@ -1,0 +1,92 @@
+{
+ "title": "أنشودة الحروف الممتعة: ذال راء زاي سين",
+ "description": "أنشودة تعليمية للأطفال مع لولو وبيبو: نتعلم حروف الذال والراء والزاي والسين، ومع كل حرف كلمة وصورة.\nنغني ونتعلم ونردد الكلمات معًا.",
+ "tags": [
+  "حروف الهجاء",
+  "تعليم الحروف",
+  "أناشيد أطفال",
+  "ذال",
+  "راء",
+  "زاي",
+  "سين",
+  "لولو وبيبو"
+ ],
+ "hook_title": "هيا نتعلم الحروف",
+ "thumbnail_text": "حروف ذ ر ز س",
+ "thumbnail_prompt": "Lulu smiling and pointing at the main lesson object, medium shot",
+ "style": "vector",
+ "scenes": [
+  {
+   "narration": "مرحبًا يا أصدقائي، أنا لولو ومعي صديقي بيبو. اليوم نتعلم أربعة حروف جديدة. الحرف الأول هو الذال. ذال، ذال، ذرة. الذرة صفراء وحلوة، ونحب أن نأكلها.",
+   "on_screen": "ذ: ذرة",
+   "obj": "corn",
+   "count": 1,
+   "image_prompt": "Lulu the fox and Bibo the elephant happily presenting the corn, big and clear, bright cheerful meadow, no text",
+   "search": "corn"
+  },
+  {
+   "narration": "ذال ذال ذرة، ذرة. ما ألذ هذه الذرة! حباتها صفراء كالذهب. نقول معًا: ذال، ذرة.",
+   "on_screen": "ذ: ذرة",
+   "obj": "corn",
+   "count": 1,
+   "image_prompt": "Lulu the fox and Bibo the elephant happily presenting the corn, big and clear, bright cheerful meadow, no text",
+   "search": "corn"
+  },
+  {
+   "narration": "والآن الحرف الثاني، هو الراء. راء، راء، رمان. الرمان أحمر لامع، وفيه حبات صغيرة حلوة.",
+   "on_screen": "ر: رمان",
+   "obj": "pomegranate",
+   "count": 1,
+   "image_prompt": "Lulu the fox and Bibo the elephant happily presenting the pomegranate, big and clear, bright cheerful meadow, no text",
+   "search": "pomegranate"
+  },
+  {
+   "narration": "راء راء رمان، رمان. ما أحلى هذا الرمان! حباته مثل الجواهر الحمراء. نقول معًا: راء، رمان.",
+   "on_screen": "ر: رمان",
+   "obj": "pomegranate",
+   "count": 1,
+   "image_prompt": "Lulu the fox and Bibo the elephant happily presenting the pomegranate, big and clear, bright cheerful meadow, no text",
+   "search": "pomegranate"
+  },
+  {
+   "narration": "الحرف الثالث هو الزاي. زاي، زاي، زرافة. الزرافة رقبتها طويلة جدًا، فتصل إلى أوراق الشجر العالية.",
+   "on_screen": "ز: زرافة",
+   "obj": "giraffe",
+   "count": 1,
+   "image_prompt": "Lulu the fox and Bibo the elephant happily presenting the giraffe, big and clear, bright cheerful meadow, no text",
+   "search": "giraffe"
+  },
+  {
+   "narration": "زاي زاي زرافة، زرافة. ما أطول هذه الزرافة! تمشي ببطء وتنظر إلى السماء. نقول معًا: زاي، زرافة.",
+   "on_screen": "ز: زرافة",
+   "obj": "giraffe",
+   "count": 1,
+   "image_prompt": "Lulu the fox and Bibo the elephant happily presenting the giraffe, big and clear, bright cheerful meadow, no text",
+   "search": "giraffe"
+  },
+  {
+   "narration": "والحرف الرابع هو السين. سين، سين، سمكة. السمكة تسبح في الماء، وتحرك ذيلها الصغير بسرعة.",
+   "on_screen": "س: سمكة",
+   "obj": "fish",
+   "count": 1,
+   "image_prompt": "Lulu the fox and Bibo the elephant happily presenting the fish, big and clear, bright cheerful meadow, no text",
+   "search": "fish"
+  },
+  {
+   "narration": "وسين أيضًا في سلحفاة. السلحفاة تمشي ببطء، وبيتها فوق ظهرها. نقول معًا: سين، سلحفاة.",
+   "on_screen": "س: سلحفاة",
+   "obj": "turtle",
+   "count": 1,
+   "image_prompt": "Lulu the fox and Bibo the elephant happily presenting the turtle, big and clear, bright cheerful meadow, no text",
+   "search": "turtle"
+  },
+  {
+   "narration": "تذكرنا اليوم: ذال ذرة، وراء رمان، وزاي زرافة، وسين سمكة وسلحفاة. أحسنتم يا أبطال! شكرًا لكم يا أصدقائي، وإلى اللقاء.",
+   "on_screen": "إلى اللقاء",
+   "obj": "heart",
+   "count": 1,
+   "image_prompt": "Lulu the fox and Bibo the elephant happily presenting the heart, big and clear, bright cheerful meadow, no text",
+   "search": "heart"
+  }
+ ]
+}

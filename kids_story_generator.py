@@ -76,7 +76,21 @@ def record_history(data):
     h = load_history(); h.append({"title": data["title"], "theme": data.get("_theme"), "date": cairo_now().strftime("%Y-%m-%d")}); save_history(h)
 
 
+def _fix_spelling(t):
+    return re.sub(r"(?<![\u0621-\u064A])الى(?![\u0621-\u064A])", "إلى", t or "")
+
+
 def generate_edu():
+    ov = os.getenv("STORY_OVERRIDE", "").strip() or ("story_override.json" if os.path.exists("story_override.json") else "")
+    if ov:  # reviewed, pinned script (no LLM): used for QA-approved re-productions
+        data = json.load(open(ov, encoding="utf-8"))
+        for sc in data["scenes"]:
+            sc["narration"] = _fix_spelling(sc["narration"]); sc["on_screen"] = _fix_spelling(sc.get("on_screen"))
+        data["character"], data["friend"] = MASCOT, FRIEND
+        data["story"] = " ".join(x["narration"].strip() for x in data["scenes"])
+        data["_override"] = True
+        print("[override] pinned script:", ov, "|", data["title"])
+        return data
     key = os.environ["GEMINI_API_KEY"]
     hist = load_history()
     used = [h["title"] for h in hist[-40:]]

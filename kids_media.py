@@ -333,7 +333,7 @@ def assemble(scene_imgs, scene_audios, out, size, max_dur=None, workdir="out", a
         make_music(total, mus)
         mixed = f"{workdir}/mix_{size[0]}.m4a"
         _run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-i", mus, "-filter_complex",
-              "[1:a]volume=0.13[m];[0:a][m]amix=inputs=2:duration=first:dropout_transition=0,volume=2,alimiter=limit=0.95[o]",
+              "[1:a]volume=0.13[m];[0:a][m]amix=inputs=2:duration=first:dropout_transition=0,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100[o]",
               "-map", "[o]", "-c:a", "aac", "-b:a", "160k", mixed])
         wav = mixed
     except Exception as e:

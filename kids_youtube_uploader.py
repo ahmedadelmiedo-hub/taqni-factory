@@ -65,7 +65,7 @@ def upload(yt, path, title, desc, tags):
 
 def main():
     import kids_story_generator as _k
-    manual = bool(os.getenv("FORCE_TOPIC", "").strip()) or os.path.exists("force_topic.txt")
+    manual = bool(os.getenv("FORCE_TOPIC", "").strip()) or os.path.exists("force_topic.txt") or os.path.exists("story_override.json")
     if not DRY_RUN and not manual and _k.uploaded_today() and os.getenv("FORCE_UPLOAD") != "1":
         print("one-upload-per-day guard: already uploaded today (Cairo date), skipping"); return
     if manual and not DRY_RUN:
@@ -82,7 +82,7 @@ def main():
     km.SEED = ksg.MASCOT_SEED if ksg.MODE == "edu" else random.randint(1, 10**6)  # one seed per story keeps the hero looking the same in every scene
     audios = asyncio.run(_tts_all(scenes))
     imgs = []
-    CINE = os.getenv("CINE_STYLE", "1") == "1"  # STYLE-CINE: approved cinematic 3D style for every scene
+    CINE = os.getenv("CINE_STYLE", "1") == "1" and d.get("style") != "vector"  # STYLE-CINE: approved cinematic 3D style for every scene
     VECTOR = ksg.MODE == "edu" and os.getenv("EDU_STYLE", "vector") == "vector"
     if CINE:
         import kids_cine as kc
@@ -134,7 +134,7 @@ def main():
     vid = upload(yt, f"{OUT}/story.mp4", title, d["description"] + "\n\nإفصاح: الصوت في هذا الفيديو مولّد بتقنية تحويل النص إلى كلام (صوت اصطناعي)، والرسوم مرسومة بالكود.", tags)
     url = f"https://www.youtube.com/watch?v={vid}"
     print("Uploaded:", url)
-    if ksg.MODE == "edu":
+    if ksg.MODE == "edu" and not d.get("_override"):
         try:
             ksg.record_history(d)
         except Exception as e:
