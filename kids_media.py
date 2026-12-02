@@ -193,26 +193,76 @@ def _aff(img, size, z, cx, cy, tx, ty, rot=0.0, res=Image.BICUBIC):
     return img.transform(size, Image.AFFINE, (a, b, cx - (a * px + b * py), d, e, cy - (d * px + e * py)), res)
 
 
+
+def _pick_engine():
+    """Raqm (harfbuzz/fribidi) shapes from nominal codepoints: dotted ي and correct mark
+    placement. BASIC + arabic_reshaper relies on legacy presentation-form glyphs, which the
+    font renders as dotless ى - that is the caption-spelling bug. Fall back to the old path
+    only when raqm is missing."""
+    try:
+        from PIL import features
+        if features.check("raqm"):
+            return ImageFont.Layout.RAQM
+    except Exception:
+        pass
+    return ImageFont.Layout.BASIC
+
+
+_ENGINE = _pick_engine()
+
+
+def _clean_ar(s):
+    """Strip tashkeel (shadda, harakat, dagger alif, tatweel) but KEEP fathatan (U+064B)
+    so words like «شكرًا» and «معًا» keep their tanween. Never rewrites ي to ى."""
+    return re.sub(r"[\u064C-\u0652\u0670\u0640]", "", s or "")
+
+
+def _ar(s):
+    s = _clean_ar(s)
+    if _ENGINE == ImageFont.Layout.RAQM:
+        return s
+    return get_display(arabic_reshaper.reshape(s))
+
+
+def _tlen(d, t, f):
+    if _ENGINE == ImageFont.Layout.RAQM:
+        return d.textlength(t, font=f, direction="rtl")
+    return d.textlength(t, font=f)
+
+
+def _dtext(d, xy, t, f, **kw):
+    if _ENGINE == ImageFont.Layout.RAQM:
+        kw["direction"] = "rtl"
+    d.text(xy, t, font=f, **kw)
+
+
 def _title_overlay(title, size):
     w, h = size
     d0 = ImageDraw.Draw(Image.new("RGB", (4, 4)))
     words = title.split()
     lines = [title] if len(words) <= 3 else [" ".join(words[:(len(words) + 1) // 2]), " ".join(words[(len(words) + 1) // 2:])]
     fs = int(h * 0.15)
-    while fs > 30:
-        f = ImageFont.truetype(ensure_font(), fs, layout_engine=ImageFont.Layout.BASIC)
-        if max(d0.textlength(_ar(l), font=f) for l in lines) <= w * 0.86:
+    card_x0, card_x1 = int(w * 0.04), int(w * 0.96)
+    card_w = card_x1 - card_x0
+    while fs > 22:
+        f = ImageFont.truetype(ensure_font(), fs, layout_engine=_ENGINE)
+        sw = max(5, fs // 12)
+        pad = max(28, int(fs * 0.45))
+        # text + its stroke + side padding must fit INSIDE the card, never touch its edges
+        if max(_tlen(d0, _ar(l), f) + 2 * sw + 2 * pad for l in lines) <= card_w:
             break
         fs -= 4
+    f = ImageFont.truetype(ensure_font(), fs, layout_engine=_ENGINE)
+    sw = max(5, fs // 12)
     lh = int(fs * 1.4)
     bh = lh * len(lines) + int(fs * 0.5)
     ov = Image.new("RGBA", (w, bh), (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
-    d.rounded_rectangle((int(w * 0.04), 0, int(w * 0.96), bh - 1), radius=int(fs * 0.5), fill=(255, 92, 140, 235), outline=(255, 255, 255, 255), width=6)
+    d.rounded_rectangle((card_x0, 0, card_x1, bh - 1), radius=int(fs * 0.5), fill=(255, 92, 140, 235), outline=(255, 255, 255, 255), width=6)
     y = int(fs * 0.22)
     for l in lines:
-        t = _ar(l); tw = d.textlength(t, font=f)
-        d.text(((w - tw) / 2, y), t, font=f, fill=(255, 236, 60), stroke_width=max(5, fs // 12), stroke_fill=(60, 10, 70))
+        t = _ar(l); tw = _tlen(d, t, f)
+        _dtext(d, ((w - tw) / 2, y), t, f, fill=(255, 236, 60), stroke_width=sw, stroke_fill=(60, 10, 70))
         y += lh
     return ov
 
@@ -235,7 +285,7 @@ def parallax_clip(bg, fg, dur, out, size, idx, title=None, fps=24, caption=None)
         if len(xs):
             cxf, cyf = float(xs.mean()), float(ys.mean())
     ov = _title_overlay(title, size) if (title and idx == 0) else None
-    cap = _title_overlay(caption, (int(w * 0.8), h)).resize((int(w * 0.8), int(_title_overlay(caption, (int(w * 0.8), h)).height))) if caption else None
+    cap = _title_overlay(caption, (int(w * 0.9), h)) if caption else None
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(fps), "-i", "-",
                            "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
     try:
@@ -345,10 +395,6 @@ def assemble(scene_imgs, scene_audios, out, size, max_dur=None, workdir="out", a
     return total
 
 
-def _ar(s):
-    return get_display(arabic_reshaper.reshape(s))
-
-
 def make_thumbnail(base_img_path, text, out):
     im = Image.open(base_img_path).convert("RGB").resize((W, H), Image.LANCZOS)
     # darken bottom for legibility
@@ -362,16 +408,16 @@ def make_thumbnail(base_img_path, text, out):
     lines = [text] if len(words) <= 2 else [" ".join(words[:len(words) // 2 + len(words) % 2]), " ".join(words[len(words) // 2 + len(words) % 2:])]
     size = 125
     while size > 60:
-        f = ImageFont.truetype(ensure_font(), size, layout_engine=ImageFont.Layout.BASIC)
-        if max(d.textlength(_ar(l), font=f) for l in lines) <= W - 120:
+        f = ImageFont.truetype(ensure_font(), size, layout_engine=_ENGINE)
+        if max(_tlen(d, _ar(l), f) for l in lines) <= W - 120:
             break
         size -= 6
     lh = int(size * 1.35)
     y = H - 40 - lh * len(lines)
     for l in lines:
         t = _ar(l)
-        tw = d.textlength(t, font=f)
-        d.text(((W - tw) / 2, y), t, font=f, fill=(255, 224, 51), stroke_width=max(6, size // 12), stroke_fill=(40, 10, 60))
+        tw = _tlen(d, t, f)
+        _dtext(d, ((W - tw) / 2, y), t, f, fill=(255, 224, 51), stroke_width=max(6, size // 12), stroke_fill=(40, 10, 60))
         y += lh
     im.save(out, quality=92)
     return out
