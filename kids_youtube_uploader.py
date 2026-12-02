@@ -65,8 +65,11 @@ def upload(yt, path, title, desc, tags):
 
 def main():
     import kids_story_generator as _k
-    if not DRY_RUN and _k.uploaded_today() and os.getenv("FORCE_UPLOAD") != "1":
+    manual = bool(os.getenv("FORCE_TOPIC", "").strip()) or os.path.exists("force_topic.txt")
+    if not DRY_RUN and not manual and _k.uploaded_today() and os.getenv("FORCE_UPLOAD") != "1":
         print("one-upload-per-day guard: already uploaded today (Cairo date), skipping"); return
+    if manual and not DRY_RUN:
+        print("[guard] manual reproduction (FORCE_TOPIC / force_topic.txt) -> one-upload-per-day guard skipped")
     d = generate_story()
     title, scenes, character = d["title"], d["scenes"], d.get("character", "a cute friendly cartoon character")
     tags = [t for t in d.get("tags", [])][:12] + ["قصص أطفال", "kids stories"]
