@@ -18,7 +18,7 @@ CHAR_EN = {
     "filfil": "Filfil the light-blue baby elephant with a red neckerchief",
 }
 IMG_MODELS = [m.strip() for m in os.getenv(
-    "GEMINI_IMAGE_MODEL", "gemini-2.5-flash-image,gemini-2.0-flash-preview-image-generation").split(",") if m.strip()]
+    "GEMINI_IMAGE_MODEL", "gemini-2.5-flash-image").split(",") if m.strip()]
 
 TEMPLATE = """Cinematic children's film still, ultra high detail, {ratio} wide shot.
 The exact same mascots from the reference images ({chars}) - keep their faces, proportions, colors and accessories IDENTICAL - {action}.
@@ -69,7 +69,7 @@ def cine_scene(action, path, cast=("lulu", "bibo"), obj=None, env=None, lighting
                     json={"contents": [{"parts": parts}],
                           "generationConfig": {"responseModalities": ["IMAGE", "TEXT"]}})
                 if r.status_code != 200:
-                    last = f"[cine:gemini:{m}] HTTP {r.status_code} {r.text[:160]}"
+                    last = f"[cine:gemini:{m}] HTTP {r.status_code} {r.text[:600]}"
                     print(last)
                     continue
                 for p in r.json()["candidates"][0]["content"]["parts"]:
