@@ -1,0 +1,75 @@
+{
+ "title": "لولو والبالونة الحمرا",
+ "description": "#قصص_أطفال #لولو_وبيبو #الصداقة #شكرًا\n\nقصة قصيرة للأطفال مع لولو وبيبو: الصديق يساعد صديقه، ونقول دائمًا شكرًا.",
+ "tags": [
+  "قصص أطفال",
+  "الصداقة",
+  "شكرا",
+  "لولو وبيبو",
+  "حكايات جدو"
+ ],
+ "hook_title": "لولو والبالونة الحمرا",
+ "thumbnail_text": "لولو والبالونة",
+ "thumbnail_prompt": "Lulu smiling and holding a glossy red balloon, medium shot, meadow",
+ "style": "cine",
+ "scenes": [
+  {
+   "narration": "فِي صَبَاحٍ جَمِيلٍ، كَانَ لُولُو الثَّعْلَبُ يَلْعَبُ فِي الْحَدِيقَةِ الْخَضْرَاءِ بِبَالُونَتِهِ الْحَمْرَاءِ. قَفَزَ فَرَحًا وَقَالَ: مَا أَجْمَلَ هَذِهِ الْبَالُونَةَ!",
+   "on_screen": "لولو والبالونة",
+   "obj": "red balloon",
+   "count": 1,
+   "cast": [
+    "lulu"
+   ],
+   "image_prompt": "Lulu the fox cub jumps happily holding the string of a big glossy red balloon in a green meadow garden, morning mist, golden sun shafts, flowers and a dirt path (reference: contact-sheet frames 1A and 6); the balloon is a glossy saturated red (#D7263D) helium balloon, soft specular highlight top-left, subtle warm rim light, a thin white string with a small knot, same lighting as the red kite in frame 6; premium Pixar-grade 3D look, soft fur strands, cinematic 35mm shallow depth of field, creamy bokeh, warm rim light, teal ambient shadows, no text",
+   "search": "red balloon"
+  },
+  {
+   "narration": "فَجْأَةً، هَبَّتْ رِيحٌ قَوِيَّةٌ، وَحَمَلَتِ الْبَالُونَةَ بَعِيدًا فِي السَّمَاءِ. حَزِنَ لُولُو وَقَالَ: بَالُونَتِي! ذَهَبَتْ بَالُونَتِي!",
+   "on_screen": "هَبَّتِ الرِّيحُ",
+   "obj": "red balloon",
+   "count": 1,
+   "cast": [
+    "lulu"
+   ],
+   "image_prompt": "Strong wind: the red balloon floats far away into a wide cloudy sky while sad Lulu reaches up with his paw, windblown grass and scarf, dramatic moving clouds (reference: frame 6 sky); the balloon is a glossy saturated red (#D7263D) helium balloon, soft specular highlight top-left, subtle warm rim light, a thin white string with a small knot, same lighting as the red kite in frame 6; premium Pixar-grade 3D look, soft fur strands, cinematic 35mm shallow depth of field, creamy bokeh, warm rim light, teal ambient shadows, no text",
+   "search": "red balloon"
+  },
+  {
+   "narration": "جَاءَ بِيبُو الْفِيلُ اللَّطِيفُ مُسْرِعًا وَقَالَ: لَا تَحْزَنْ يَا لُولُو، الصَّدِيقُ يُسَاعِدُ صَدِيقَهُ.",
+   "on_screen": "الصَّدِيقُ يُسَاعِدُ",
+   "obj": "red balloon",
+   "count": 1,
+   "cast": [
+    "lulu",
+    "bibo"
+   ],
+   "image_prompt": "Bibo the baby elephant runs in and gently comforts Lulu with a caring look, meadow path, soft golden light (reference: frame 1B); the balloon is a glossy saturated red (#D7263D) helium balloon, soft specular highlight top-left, subtle warm rim light, a thin white string with a small knot, same lighting as the red kite in frame 6; premium Pixar-grade 3D look, soft fur strands, cinematic 35mm shallow depth of field, creamy bokeh, warm rim light, teal ambient shadows, no text",
+   "search": "red balloon"
+  },
+  {
+   "narration": "مَدَّ بِيبُو خُرْطُومَهُ الطَّوِيلَ نَحْوَ الْبَالُونَةِ الْعَالِقَةِ فَوْقَ الشَّجَرَةِ، وَالْتَقَطَهَا بِرِفْقٍ. صَفَّقَ لُولُو فَرَحًا: أَحْسَنْتَ يَا بِيبُو!",
+   "on_screen": "أَحْسَنْتَ يَا بِيبُو",
+   "obj": "red balloon",
+   "count": 1,
+   "cast": [
+    "lulu",
+    "bibo"
+   ],
+   "image_prompt": "Bibo stretches his long trunk up and gently catches the red balloon stuck in a tree branch while Lulu claps with joy, sunlit forest edge with light shafts (reference: frame 3); the balloon is a glossy saturated red (#D7263D) helium balloon, soft specular highlight top-left, subtle warm rim light, a thin white string with a small knot, same lighting as the red kite in frame 6; premium Pixar-grade 3D look, soft fur strands, cinematic 35mm shallow depth of field, creamy bokeh, warm rim light, teal ambient shadows, no text",
+   "search": "red balloon"
+  },
+  {
+   "narration": "رَبَطَ لُولُو الْبَالُونَةَ بِخَيْطٍ مَتِينٍ، وَقَالَ: شُكْرًا يَا بِيبُو، أَنْتَ صَدِيقِي الْحَقِيقِيُّ! وَلَعِبَ الصَّدِيقَانِ مَعًا حَتَّى الْمَسَاءِ.",
+   "on_screen": "شُكْرًا يَا بِيبُو",
+   "obj": "red balloon",
+   "count": 1,
+   "cast": [
+    "lulu",
+    "bibo"
+   ],
+   "image_prompt": "Lulu ties the red balloon to a string and hugs Bibo, golden sunset over rolling hills, warm glow and floating dust motes (reference: frame 5); the balloon is a glossy saturated red (#D7263D) helium balloon, soft specular highlight top-left, subtle warm rim light, a thin white string with a small knot, same lighting as the red kite in frame 6; premium Pixar-grade 3D look, soft fur strands, cinematic 35mm shallow depth of field, creamy bokeh, warm rim light, teal ambient shadows, no text",
+   "search": "red balloon"
+  }
+ ]
+}
