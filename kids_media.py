@@ -1,6 +1,7 @@
 """Images (Gemini -> Pollinations -> Pexels photo), Ken Burns video via ffmpeg, thumbnail."""
 import base64, io, os, re, subprocess, time, random, math, requests
 import numpy as np
+from scipy import ndimage
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 import arabic_reshaper
 from bidi.algorithm import get_display
@@ -215,10 +216,20 @@ except Exception as _e:
     print("[captions] engine:", _ENGINE, "| raqm check failed:", _e)
 
 
+_ALEEF_MAKSURA_OK = {"إلى", "على", "حتى", "لدى", "متى", "فتى", "مستشفى", "هذى", "بكى", "بنى", "دنا", "هوى", "سوى", "نوى", "رمى", "عصا", "بدا", "غدا"}
+
+
 def _clean_ar(s):
     """Strip tashkeel (shadda, harakat, dagger alif, tatweel) but KEEP fathatan (U+064B)
-    so words like «شكرًا» and «معًا» keep their tanween. Never rewrites ي to ى."""
-    return re.sub(r"[\u064C-\u0652\u0670\u0640]", "", s or "")
+    so words like «شكرًا» and «معًا» keep their tanween. Never rewrites ي to ى.
+    Guard (صلاح QA): any word ending in ى (U+0649) must be a known correct- spelling word;
+    anything else fails the build instead of shipping a dotless ي."""
+    s = re.sub(r"[\u064C-\u0652\u0670\u0640]", "", s or "")
+    for w in s.split():
+        core = w.strip("،.!؟:؛")
+        if core.endswith("ى") and core not in _ALEEF_MAKSURA_OK:
+            raise AssertionError(f"caption word {core!r} ends in U+0649 and is not whitelisted - refusing to render")
+    return s
 
 
 def _ar(s):
@@ -230,17 +241,42 @@ def _ar(s):
 
 def _tlen(d, t, f):
     if _ENGINE == ImageFont.Layout.RAQM:
-        return d.textlength(t, font=f, direction="rtl")
+        return d.textlength(t, font=f, direction="rtl", language="ar")
     return d.textlength(t, font=f)
 
 
 def _dtext(d, xy, t, f, **kw):
     if _ENGINE == ImageFont.Layout.RAQM:
         kw["direction"] = "rtl"
+        kw["language"] = "ar"
     d.text(xy, t, font=f, **kw)
 
 
-def _title_overlay(title, size):
+def _assert_final_yeh_dotted(ov, text):
+    """Tripwire (صلاح QA): a word ending in ي (U+064A) must show dots below the baseline.
+    Yellow caption pixels -> components; baseline = lowest dense row; dots = small components below it.
+    Fails the build loudly instead of shipping a dotless ي."""
+    words = [w.strip("،.!؟:؛") for w in text.split()]
+    need = 2 * sum(1 for w in words if w.endswith("ي"))
+    if not need:
+        return
+    a = np.asarray(ov.convert("RGB")).astype(int)
+    mask = (a[:, :, 0] > 200) & (a[:, :, 1] > 170) & (a[:, :, 2] < 110)
+    rows = mask.sum(axis=1)
+    if not rows.any():
+        raise AssertionError(f"caption render produced no text pixels: {text!r}")
+    base = int(max(np.where(rows > rows.max() * 0.25)[0]))
+    sub = mask.copy(); sub[:base + 3, :] = False
+    lbl, n = ndimage.label(sub)
+    sizes = [float(s) for s in ndimage.sum(np.ones_like(lbl), lbl, range(1, n + 1))]
+    cap = max(60.0, float(mask.sum()) * 0.02)
+    small = [s for s in sizes if 6 <= s <= cap]
+    print(f"[captions] dot-check: need>={need} small-below={len(small)} text={text!r}")
+    if len(small) < need:
+        raise AssertionError(f"caption {text!r}: final-yeh dot check failed ({len(small)} < {need}) - refusing to ship a dotless ي")
+
+
+def _title_overlay(title, size, save_as=None):
     w, h = size
     d0 = ImageDraw.Draw(Image.new("RGB", (4, 4)))
     words = title.split()
@@ -259,15 +295,23 @@ def _title_overlay(title, size):
     f = ImageFont.truetype(ensure_font(), fs, layout_engine=_ENGINE)
     sw = max(5, fs // 12)
     lh = int(fs * 1.4)
-    bh = lh * len(lines) + int(fs * 0.5)
+    bh = lh * len(lines) + int(fs * 0.85)  # room below the baseline: a final ي draws its dots UNDER the tail - a short canvas clips them off (v3 bug)
     ov = Image.new("RGBA", (w, bh), (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
     d.rounded_rectangle((card_x0, 0, card_x1, bh - 1), radius=int(fs * 0.5), fill=(255, 92, 140, 235), outline=(255, 255, 255, 255), width=6)
     y = int(fs * 0.22)
     for l in lines:
-        t = _ar(l); tw = _tlen(d, t, f)
+        t = _ar(l)
+        print("[captions] draw:", t, "| cps:", " ".join(f"U+{ord(c):04X}" for c in t if not c.isspace()))
+        tw = _tlen(d, t, f)
         _dtext(d, ((w - tw) / 2, y), t, f, fill=(255, 236, 60), stroke_width=sw, stroke_fill=(60, 10, 70))
         y += lh
+    if w >= 900:  # full-size frames only; thumbnails are too small for a reliable check
+        for l in lines:
+            _assert_final_yeh_dotted(ov, _ar(l))
+    if save_as:
+        os.makedirs(os.path.dirname(save_as), exist_ok=True)
+        ov.convert("RGB").save(save_as)
     return ov
 
 
@@ -289,7 +333,7 @@ def parallax_clip(bg, fg, dur, out, size, idx, title=None, fps=24, caption=None)
         if len(xs):
             cxf, cyf = float(xs.mean()), float(ys.mean())
     ov = _title_overlay(title, size) if (title and idx == 0) else None
-    cap = _title_overlay(caption, (int(w * 0.9), h)) if caption else None
+    cap = _title_overlay(caption, (int(w * 0.9), h), save_as=f"preview/cap_{idx:02d}.png") if caption else None
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(fps), "-i", "-",
                            "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
     try:
