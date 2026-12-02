@@ -78,8 +78,18 @@ def main():
     km.SEED = ksg.MASCOT_SEED if ksg.MODE == "edu" else random.randint(1, 10**6)  # one seed per story keeps the hero looking the same in every scene
     audios = asyncio.run(_tts_all(scenes))
     imgs = []
+    CINE = os.getenv("CINE_STYLE", "1") == "1"  # STYLE-CINE: approved cinematic 3D style for every scene
     VECTOR = ksg.MODE == "edu" and os.getenv("EDU_STYLE", "vector") == "vector"
-    if VECTOR:
+    if CINE:
+        import kids_cine as kc
+        os.makedirs(OUT, exist_ok=True)
+        for i, s in enumerate(scenes):
+            imgs.append(kc.cine_scene(s.get("image_prompt") or s.get("on_screen") or title,
+                                      f"{OUT}/scene_{i:02d}.png", cast=s.get("cast"), obj=s.get("obj")))
+            print("cine image", i + 1, "/", len(scenes))
+        thumb_base = kc.thumb_base(f"{OUT}/thumb_base.png")
+        print("cine scenes:", len(imgs))
+    elif VECTOR:
         import kids_vector as kv
         os.makedirs(OUT, exist_ok=True)
         for i, s in enumerate(scenes):
