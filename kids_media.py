@@ -209,6 +209,11 @@ def _pick_engine():
 
 
 _ENGINE = _pick_engine()
+try:
+    from PIL import features as _feat
+    print("[captions] engine:", _ENGINE, "| raqm available:", _feat.check("raqm"))
+except Exception as _e:
+    print("[captions] engine:", _ENGINE, "| raqm check failed:", _e)
 
 
 def _clean_ar(s):
