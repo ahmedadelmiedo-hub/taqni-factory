@@ -13,11 +13,10 @@ FONT_URL = "https://raw.githubusercontent.com/notofonts/notofonts.github.io/main
 
 
 def ensure_font():
+    # Always the repo-bundled font (or the pinned download) - never a system font,
+    # so CI and local renders are identical.
     if os.path.exists(FONT) and os.path.getsize(FONT) > 100000:
         return FONT
-    sysf = "/usr/share/fonts/truetype/noto/NotoSansArabic-Black.ttf"
-    if os.path.exists(sysf):
-        return sysf
     os.makedirs(os.path.dirname(FONT), exist_ok=True)
     with open(FONT, "wb") as f:
         f.write(requests.get(FONT_URL, timeout=60).content)
@@ -211,7 +210,7 @@ def _pick_engine():
 _ENGINE = _pick_engine()
 try:
     from PIL import features as _feat
-    print("[captions] engine:", _ENGINE, "| raqm available:", _feat.check("raqm"))
+    print("[captions] engine:", _ENGINE, "| raqm available:", _feat.check("raqm"), "| font:", ensure_font())
 except Exception as _e:
     print("[captions] engine:", _ENGINE, "| raqm check failed:", _e)
 
