@@ -1,0 +1,36 @@
+name: Set Video Privacy / Delete
+
+on:
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: "YouTube video ID"
+        required: true
+      action:
+        description: "set or delete"
+        required: true
+        default: "set"
+      privacy:
+        description: "public / unlisted / private"
+        required: false
+        default: "public"
+
+permissions:
+  contents: read
+
+jobs:
+  modify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install google-api-python-client google-auth
+      - name: Modify video
+        env:
+          YT_TOKEN_JSON: ${{ secrets.YT_TOKEN_JSON }}
+          VIDEO_ID: ${{ github.event.inputs.video_id }}
+          ACTION: ${{ github.event.inputs.action }}
+          PRIVACY: ${{ github.event.inputs.privacy }}
+        run: python set_video_status.py
