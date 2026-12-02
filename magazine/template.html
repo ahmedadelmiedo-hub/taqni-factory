@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>مجلة حكايات جدو</title>
+<title>مجلة حكايات جدو — العدد ١</title>
 <style>
 @font-face { font-family:'Marhey'; src:url('fonts/Marhey.ttf') format('truetype-variations'); font-weight:300 700; }
 @font-face { font-family:'Cairo'; src:url('fonts/Cairo.ttf') format('truetype-variations'); font-weight:200 1000; }
@@ -19,6 +19,8 @@ body { font-family:'Cairo',sans-serif; background:#fff; }
   display:flex; flex-direction:column;
 }
 .page:last-child { page-break-after:auto; }
+.pageimg { padding:0; }
+.pageimg img { width:100%; height:100%; object-fit:cover; display:block; }
 
 /* ===== header / footer (inner pages) ===== */
 .masthead {
@@ -62,6 +64,12 @@ h1.story-title {
 .thinkbox {
   background:var(--pale); border:1mm solid var(--purple); border-radius:5mm;
   padding:4mm 6mm; font-family:'Marhey'; font-weight:600; font-size:19px; color:var(--purple);
+  text-align:center;
+}
+.lessonbox {
+  background:var(--pill); border:1mm solid var(--purple); border-radius:5mm;
+  padding:4mm 6mm; font-family:'Marhey'; font-weight:700; font-size:21px; color:var(--purple);
+  text-align:center;
 }
 
 /* ===== letters page ===== */
@@ -145,63 +153,59 @@ h1.story-title {
 .diff-row .dimg { width:78mm; height:34mm; border:1mm solid var(--purple); border-radius:3mm; overflow:hidden; }
 .diff-row .dimg img { width:100%; height:100%; object-fit:cover; }
 
-/* ===== cover ===== */
-.cover { padding:0; }
-.cover .sky { position:absolute; inset:0 0 62% 0; background:linear-gradient(#FFE9C7,#FFFBF0); }
-.cover .hero { position:absolute; left:0; right:0; top:34%; height:34%; }
-.cover .hero img { width:100%; height:100%; object-fit:cover; }
-.cover .hero::before { content:''; position:absolute; inset:0 0 auto 0; height:22mm; background:linear-gradient(#FFFBF0, transparent); z-index:2; }
-.cover .titles { position:absolute; top:9mm; right:0; left:0; text-align:center; z-index:3; }
-.cover .kicker {
-  display:inline-block; background:var(--pink); color:var(--yellow);
-  font-family:'Marhey'; font-weight:600; font-size:21px; border-radius:99px; padding:1.5mm 8mm 3.5mm;
+/* ===== activity: وين الباء ===== */
+.find-grid { display:flex; gap:4mm; justify-content:space-between; }
+.fcard {
+  flex:1; background:#fff; border:1mm solid var(--purple); border-radius:5mm;
+  padding:2.5mm; display:flex; flex-direction:column; align-items:center; gap:1.5mm;
 }
-.cover h1 {
-  font-family:'Marhey'; font-weight:700; font-size:86px; margin-top:2mm;
-  color:var(--yellow); -webkit-text-stroke:2.4mm var(--purple); paint-order:stroke fill;
-  line-height:1.15;
+.fcard .fi { width:100%; height:42mm; border-radius:3mm; overflow:hidden; background:#FDF3E7; }
+.fcard .fi img { width:100%; height:100%; object-fit:contain; }
+.fcard .fw { font-family:'Marhey'; font-weight:700; font-size:21px; color:var(--purple); }
+.fcard .fw b { color:var(--pink); }
+.fcard .fcheck { width:9mm; height:9mm; border-radius:50%; border:1mm solid var(--purple); background:#fff; }
+
+/* ===== activity: عدّ مع لولو ===== */
+.balloon-row { display:flex; justify-content:center; gap:9mm; align-items:flex-end; }
+
+/* ===== activity: ظل الشكل ===== */
+.shadow-row { display:flex; align-items:center; justify-content:space-between; padding:0 6mm; }
+.scol { display:flex; flex-direction:column; gap:5mm; }
+.scol .simg { width:34mm; height:34mm; border:1mm solid var(--purple); border-radius:4mm; background:#fff; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+.scol .simg img { max-width:92%; max-height:92%; object-fit:contain; }
+.sdots { display:flex; gap:5mm; }
+.sdots .col { display:flex; flex-direction:column; gap:33mm; padding:17mm 0; }
+.sdots .d { width:4mm; height:4mm; border-radius:50%; background:var(--pink); border:.6mm solid var(--purple); }
+
+/* ===== song page ===== */
+.song-box {
+  background:#fff; border:1mm solid var(--purple); border-radius:6mm;
+  padding:8mm 8mm; text-align:center; position:relative;
 }
-.cover .sub { font-family:'Marhey'; font-weight:700; font-size:27px; color:var(--purple); margin-top:1mm; }
-.cover .iss {
-  display:inline-block; margin-top:3mm; background:#fff; border:1mm solid var(--purple);
-  border-radius:99px; font-family:'Marhey'; font-weight:700; font-size:21px; color:var(--purple);
-  padding:1mm 9mm 2.5mm;
+.song-box .verse { font-family:'Marhey'; font-weight:600; font-size:26px; color:var(--purple); line-height:2.2; }
+.song-box .verse em { font-style:normal; color:var(--pink); }
+.deco { position:absolute; font-size:26px; }
+
+/* ===== back cover ===== */
+.backcover { padding:0; }
+.backcover .bimg { position:absolute; inset:0 0 34% 0; }
+.backcover .bimg img { width:100%; height:100%; object-fit:cover; }
+.backcover .btxt { position:absolute; left:0; right:0; bottom:0; height:38%; background:var(--cream); border-top:1.2mm solid var(--purple); text-align:center; padding-top:8mm; }
+.backcover h2 { font-family:'Marhey'; font-weight:700; font-size:36px; color:var(--purple); }
+.backcover .teaser {
+  display:inline-block; margin-top:5mm; background:var(--yellow); border:1mm solid var(--purple);
+  border-radius:99px; font-family:'Marhey'; font-weight:700; font-size:20px; color:var(--purple);
+  padding:1.5mm 8mm 3mm;
 }
-.cover .inthis {
-  position:absolute; right:12mm; left:12mm; bottom:10mm; z-index:3;
-  background:rgba(255,251,240,.93); border:1mm solid var(--purple); border-radius:5mm; padding:4mm 7mm 5mm;
-}
-.cover .inthis h4 { font-family:'Marhey'; font-weight:700; font-size:20px; color:var(--pink); margin-bottom:1.5mm; }
-.cover .inthis li {
-  font-family:'Marhey'; font-weight:600; font-size:19px; color:var(--purple);
-  list-style:none; padding-right:6mm; position:relative; line-height:1.9;
-}
-.cover .inthis li::before { content:''; position:absolute; right:0; top:4.4mm; width:3mm; height:3mm; border-radius:50%; background:var(--pink); }
+.backcover .bbrand { margin-top:5mm; font-family:'Marhey'; font-weight:600; font-size:15px; color:#6B5B7E; }
 </style>
 </head>
 <body>
 
-<!-- ============ COVER ============ -->
-<section class="page cover" id="cover">
-  <div class="sky"></div>
-  <div class="hero"><img src="assets/cover_hero.png" alt=""></div>
-  <div class="titles">
-    <span class="kicker">مجلة أطفال</span>
-    <h1>حكايات جدو</h1>
-    <div class="sub">قصص وحروف وألوان وألعاب</div>
-    <div><span class="iss">العدد ١</span></div>
-  </div>
-  <div class="inthis">
-    <h4>في العدد</h4>
-    <ul>
-      <li>قصة لولو والبالونة الحمرا</li>
-      <li>حرف الباء وأصدقاء الباء</li>
-      <li>العب مع جدو: متاهة وألغاز</li>
-    </ul>
-  </div>
-</section>
+<!-- ============ ١ COVER (approved design, flattened) ============ -->
+<section class="page pageimg"><img src="assets/design_p01_cover.png" alt="الغلاف"></section>
 
-<!-- ============ STORY ============ -->
+<!-- ============ ٢ قصة — مشهد ١ ============ -->
 <section class="page">
   <div class="masthead">
     <span class="brand">مجلة حكايات جدو</span>
@@ -209,19 +213,50 @@ h1.story-title {
     <span class="issue">العدد ١</span>
   </div>
   <div class="content">
-    <div class="illu" style="height:88mm"><img src="assets/story_header.png" alt=""></div>
+    <div class="illu" style="height:86mm"><img src="assets/story1_garden.png" alt="لولو يلعب بالبالونة"></div>
     <h1 class="story-title">لولو <span class="underline-pink">والبالونة</span> الحمرا</h1>
-    <p class="story-body" id="story-text"></p>
+    <p class="story-body">في صباحٍ جميل، كان لولو الثعلب يلعب في الحديقة الخضراء ببالونته الحمراء.<br>قفز فرحًا وقال: «يا لهذه البالونة الجميلة!»<br>فجأة، هبّت ريحٌ قوية، وحملت البالونة بعيدًا في السماء.<br>حزن لولو وقال: «بالونتي! ذهبت بالونتي!»</p>
     <div class="thinkbox">فكّر مع جدو: البالونة ليه بتطير فوق؟</div>
   </div>
   <div class="mastfoot">
-    <span class="fb">حكايات جدو</span>
-    <span class="pn">٣</span>
-    <span class="fb">صفحة ٣ من ١٢</span>
+    <span class="fb">حكايات جدو</span><span class="pn">٢</span><span class="fb">صفحة ٢ من ١٢</span>
   </div>
 </section>
 
-<!-- ============ LETTERS ============ -->
+<!-- ============ ٣ قصة — مشهد ٢ ============ -->
+<section class="page">
+  <div class="masthead">
+    <span class="brand">مجلة حكايات جدو</span>
+    <span class="pill">قصة</span>
+    <span class="issue">العدد ١</span>
+  </div>
+  <div class="content">
+    <div class="illu" style="height:108mm"><img src="assets/story_header.png" alt="البالونة فوق الشجرة"></div>
+    <p class="story-body" style="font-size:21px">علقت البالونة فوق الشجرة العالية، ووقف لولو لا يعرف ماذا يفعل.<br>وفي هذه اللحظة، جاء بيبو الفيل اللطيف مسرعًا وقال:<br>«لا تحزن يا لولو، الصديق يساعد صديقه.»</p>
+  </div>
+  <div class="mastfoot">
+    <span class="fb">حكايات جدو</span><span class="pn">٣</span><span class="fb">صفحة ٣ من ١٢</span>
+  </div>
+</section>
+
+<!-- ============ ٤ قصة — النهاية ============ -->
+<section class="page">
+  <div class="masthead">
+    <span class="brand">مجلة حكايات جدو</span>
+    <span class="pill">قصة</span>
+    <span class="issue">العدد ١</span>
+  </div>
+  <div class="content">
+    <div class="illu" style="height:96mm"><img src="assets/story3_catch.png" alt="بيبو يلتقط البالونة"></div>
+    <p class="story-body">مدّ بيبو خرطومه الطويل نحو البالونة، والتقطها برفقٍ وعناية.<br>صفّق لولو فرحًا: «أحسنت يا بيبو!»<br>ربط لولو البالونة بخيطٍ متماسك، وقال: «شكرًا يا بيبو، أنت صديقي الحقيقي!»<br>ولعب الصديقان معًا حتى المساء.</p>
+    <div class="lessonbox">الصديق يساعد صديقه ❤ وقول دايمًا: شكرًا</div>
+  </div>
+  <div class="mastfoot">
+    <span class="fb">حكايات جدو</span><span class="pn">٤</span><span class="fb">صفحة ٤ من ١٢</span>
+  </div>
+</section>
+
+<!-- ============ ٥ حرف الباء ============ -->
 <section class="page">
   <div class="masthead">
     <span class="brand">مجلة حكايات جدو</span>
@@ -250,13 +285,40 @@ h1.story-title {
     </div>
   </div>
   <div class="mastfoot">
-    <span class="fb">حكايات جدو</span>
-    <span class="pn">٥</span>
-    <span class="fb">صفحة ٥ من ١٢</span>
+    <span class="fb">حكايات جدو</span><span class="pn">٥</span><span class="fb">صفحة ٥ من ١٢</span>
   </div>
 </section>
 
-<!-- ============ NUMBERS/COLORS ============ -->
+<!-- ============ ٦ نشاط: وين الباء؟ ============ -->
+<section class="page">
+  <div class="masthead">
+    <span class="brand">مجلة حكايات جدو</span>
+    <span class="pill">حروف</span>
+    <span class="issue">العدد ١</span>
+  </div>
+  <div class="content">
+    <div class="illu" style="height:78mm"><img src="assets/baa_objects.png" alt="عناصر النشاط"></div>
+    <div class="thinkbox" style="font-size:21px">وين حرف الباء؟ حط دايرة على الصور اللي بتبدأ بحرف الباء</div>
+    <div class="find-grid">
+      <div class="fcard"><div class="fi"><img src="assets/obj_batta.png"></div><div class="fw"><b>ب</b>طة</div><div class="fcheck"></div></div>
+      <div class="fcard"><div class="fi"><img src="assets/obj_bet.png"></div><div class="fw"><b>ب</b>يت</div><div class="fcheck"></div></div>
+      <div class="fcard"><div class="fi"><img src="assets/obj_balloon.png"></div><div class="fw"><b>ب</b>الونة</div><div class="fcheck"></div></div>
+      <div class="fcard"><div class="fi"><img src="assets/obj_shams.png"></div><div class="fw">شمس</div><div class="fcheck"></div></div>
+      <div class="fcard"><div class="fi"><img src="assets/obj_qitta.png"></div><div class="fw">قطة</div><div class="fcheck"></div></div>
+    </div>
+    <div class="panel" style="margin-top:2mm">
+      <h3>اقرأ مع جدو الكلمات اللي بتبدأ بباء</h3>
+      <div style="display:flex;justify-content:center;gap:14mm;font-family:'Marhey';font-weight:700;font-size:30px;color:var(--purple)">
+        <span>بطة</span><span style="color:var(--pink)">•</span><span>بيت</span><span style="color:var(--pink)">•</span><span>بالونة</span>
+      </div>
+    </div>
+  </div>
+  <div class="mastfoot">
+    <span class="fb">حكايات جدو</span><span class="pn">٦</span><span class="fb">صفحة ٦ من ١٢</span>
+  </div>
+</section>
+
+<!-- ============ ٧ ألوان وأرقام ============ -->
 <section class="page">
   <div class="masthead">
     <span class="brand">مجلة حكايات جدو</span>
@@ -288,13 +350,43 @@ h1.story-title {
     </div>
   </div>
   <div class="mastfoot">
-    <span class="fb">حكايات جدو</span>
-    <span class="pn">٧</span>
-    <span class="fb">صفحة ٧ من ١٢</span>
+    <span class="fb">حكايات جدو</span><span class="pn">٧</span><span class="fb">صفحة ٧ من ١٢</span>
   </div>
 </section>
 
-<!-- ============ GAMES ============ -->
+<!-- ============ ٨ عدّ مع لولو ============ -->
+<section class="page">
+  <div class="masthead">
+    <span class="brand">مجلة حكايات جدو</span>
+    <span class="pill">ألوان وأرقام</span>
+    <span class="issue">العدد ١</span>
+  </div>
+  <div class="content">
+    <div class="illu" style="height:86mm"><img src="assets/count5.png" alt="لولو مع خمس بالونات"></div>
+    <div class="count-row">
+      <div class="count-meta">
+        <h2>عدّ مع لولو</h2>
+        <p>كام بالونة ماسكها لولو؟ عدّها بصوت عالي</p>
+      </div>
+      <div class="count-circle">٥</div>
+    </div>
+    <div class="panel">
+      <h3>لوّن البالونات: أحمر، أزرق، أصفر، أخضر، وردي</h3>
+      <div class="balloon-row">
+        <svg width="30mm" height="40mm" viewBox="0 0 60 80"><ellipse cx="30" cy="26" rx="22" ry="25" fill="#fff" stroke="#24003C" stroke-width="2.5"/><path d="M30 51 l-4 6 h8 z" fill="#fff" stroke="#24003C" stroke-width="2"/><path d="M30 57 q-3 10 0 20" fill="none" stroke="#24003C" stroke-width="2"/></svg>
+        <svg width="30mm" height="40mm" viewBox="0 0 60 80"><ellipse cx="30" cy="26" rx="22" ry="25" fill="#fff" stroke="#24003C" stroke-width="2.5"/><path d="M30 51 l-4 6 h8 z" fill="#fff" stroke="#24003C" stroke-width="2"/><path d="M30 57 q3 10 0 20" fill="none" stroke="#24003C" stroke-width="2"/></svg>
+        <svg width="30mm" height="40mm" viewBox="0 0 60 80"><ellipse cx="30" cy="26" rx="22" ry="25" fill="#fff" stroke="#24003C" stroke-width="2.5"/><path d="M30 51 l-4 6 h8 z" fill="#fff" stroke="#24003C" stroke-width="2"/><path d="M30 57 q-3 10 0 20" fill="none" stroke="#24003C" stroke-width="2"/></svg>
+        <svg width="30mm" height="40mm" viewBox="0 0 60 80"><ellipse cx="30" cy="26" rx="22" ry="25" fill="#fff" stroke="#24003C" stroke-width="2.5"/><path d="M30 51 l-4 6 h8 z" fill="#fff" stroke="#24003C" stroke-width="2"/><path d="M30 57 q3 10 0 20" fill="none" stroke="#24003C" stroke-width="2"/></svg>
+        <svg width="30mm" height="40mm" viewBox="0 0 60 80"><ellipse cx="30" cy="26" rx="22" ry="25" fill="#fff" stroke="#24003C" stroke-width="2.5"/><path d="M30 51 l-4 6 h8 z" fill="#fff" stroke="#24003C" stroke-width="2"/><path d="M30 57 q-3 10 0 20" fill="none" stroke="#24003C" stroke-width="2"/></svg>
+      </div>
+    </div>
+  </div>
+  <div class="mastfoot">
+    <span class="fb">حكايات جدو</span><span class="pn">٨</span><span class="fb">صفحة ٨ من ١٢</span>
+  </div>
+</section>
+
+<!-- ============ ٩ ألعاب ============ -->
 <section class="page">
   <div class="masthead">
     <span class="brand">مجلة حكايات جدو</span>
@@ -355,22 +447,76 @@ h1.story-title {
     </div>
   </div>
   <div class="mastfoot">
-    <span class="fb">حكايات جدو</span>
-    <span class="pn">٩</span>
-    <span class="fb">صفحة ٩ من ١٢</span>
+    <span class="fb">حكايات جدو</span><span class="pn">٩</span><span class="fb">صفحة ٩ من ١٢</span>
   </div>
 </section>
 
-<script>
-// Issue content lives here; swap this object per issue to regenerate the magazine.
-const ISSUE = {
-  storyText: `في صباحٍ جميل، كان لولو الثعلب يلعب في الحديقة الخضراء ببالونته الحمراء. قفز فرحًا وقال: «يا لهذه البالونة الجميلة!»
-فجأة، هبّت ريحٌ قوية، وحملت البالونة بعيدًا في السماء. حزن لولو وقال: «بالونتي! ذهبت بالونتي!»
-جاء بيبو الفيل اللطيف مسرعًا وقال: «لا تحزن يا لولو، الصديق يساعد صديقه.»
-مدّ بيبو خرطومه الطويل نحو البالونة العالقة فوق الشجرة، والتقطها برفقٍ وعناية. صفّق لولو فرحًا: «أحسنت يا بيبو!»
-ربط لولو البالونة بخيطٍ متماسك، وقال: «شكرًا يا بيبو، أنت صديقي الحقيقي!» ولعب الصديقان معًا حتى المساء.`
-};
-document.getElementById('story-text').innerText = ISSUE.storyText;
-</script>
+<!-- ============ ١٠ ظل الشكل ============ -->
+<section class="page">
+  <div class="masthead">
+    <span class="brand">مجلة حكايات جدو</span>
+    <span class="pill">ألعاب وألغاز</span>
+    <span class="issue">العدد ١</span>
+  </div>
+  <div class="content">
+    <div class="thinkbox" style="font-size:21px">وصّل كل صاحب بظله الصح</div>
+    <div class="game" style="padding-top:8mm;padding-bottom:8mm">
+      <div class="shadow-row">
+        <div class="scol">
+          <div class="simg"><img src="assets/portrait_lulu.png" alt="لولو"></div>
+          <div class="simg"><img src="assets/portrait_bibo.png" alt="بيبو"></div>
+          <div class="simg"><img src="assets/portrait_filfil.png" alt="فيلفيل"></div>
+        </div>
+        <div class="sdots">
+          <div class="col"><span class="d"></span><span class="d"></span><span class="d"></span></div>
+          <div class="col"><span class="d"></span><span class="d"></span><span class="d"></span></div>
+        </div>
+        <div class="scol">
+          <div class="simg"><img src="assets/shadow_filfil.png" alt="ظل"></div>
+          <div class="simg"><img src="assets/shadow_lulu.png" alt="ظل"></div>
+          <div class="simg"><img src="assets/shadow_bibo.png" alt="ظل"></div>
+        </div>
+      </div>
+    </div>
+    <div class="lessonbox">لولو شاله أزرق — بيبو فيونكتها صفرا — فيلفيل شاله أحمر</div>
+  </div>
+  <div class="mastfoot">
+    <span class="fb">حكايات جدو</span><span class="pn">١٠</span><span class="fb">صفحة ١٠ من ١٢</span>
+  </div>
+</section>
+
+<!-- ============ ١١ أنشودة العدد ============ -->
+<section class="page">
+  <div class="masthead">
+    <span class="brand">مجلة حكايات جدو</span>
+    <span class="pill">أنشودة</span>
+    <span class="issue">العدد ١</span>
+  </div>
+  <div class="content" style="justify-content:center; flex:1">
+    <div class="song-box">
+      <span class="deco" style="top:6mm;right:8mm">🎈</span>
+      <span class="deco" style="top:6mm;left:8mm">⭐</span>
+      <span class="deco" style="bottom:6mm;right:8mm">🦊</span>
+      <span class="deco" style="bottom:6mm;left:8mm">🐘</span>
+      <h1 class="story-title" style="margin-bottom:6mm">أنشودة <span class="underline-pink">صاحبي</span></h1>
+      <p class="verse">صاحبي صاحبي يا <em>غالي</em> ♪<br>بنلعب سوا طول <em>النهار</em> ♪<br>لو زعلت بيقول لي: أنا <em>هنا</em> ♪<br>ولو فرحت بيزيد <em>أفراحي</em> ♪<br><em>شكرًا</em> كلمة حلوة ♪<br>بتفرّح قلب <em>صاحبي</em> ♪</p>
+    </div>
+    <div class="thinkbox">غنّيها مع لولو وبيبو!</div>
+  </div>
+  <div class="mastfoot">
+    <span class="fb">حكايات جدو</span><span class="pn">١١</span><span class="fb">صفحة ١١ من ١٢</span>
+  </div>
+</section>
+
+<!-- ============ ١٢ الغلاف الخلفي ============ -->
+<section class="page backcover">
+  <div class="bimg"><img src="assets/goodbye.png" alt="وداعًا"></div>
+  <div class="btxt">
+    <h2>شوفكم في العدد الجاي يا أبطال!</h2>
+    <div><span class="teaser">العدد الجاي: حرف التاء وأصحابه</span></div>
+    <div class="bbrand">مجلة حكايات جدو — العدد ١</div>
+  </div>
+</section>
+
 </body>
 </html>
