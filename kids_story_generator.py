@@ -83,8 +83,18 @@ def generate_edu():
     done_topics = [h.get("theme") for h in hist if h.get("theme")]
     pool, _day = pillar_topics(EDU_TOPICS)
     left = [t for t in pool if t not in done_topics] or pool
-    print("pillar day:", _day, "| topic:", left[0])
-    topic = left[0] if os.getenv("EDU_ORDERED", "1") == "1" else random.choice(left)
+    forced = os.getenv("FORCE_TOPIC", "").strip()
+    if not forced and os.path.exists("force_topic.txt"):
+        forced = open("force_topic.txt", encoding="utf-8").read().strip()
+    if forced:
+        match = [t for t in EDU_TOPICS if forced in t]
+        if not match:
+            raise RuntimeError(f"FORCE_TOPIC matched no EDU topic: {forced}")
+        topic = match[0]
+        print("forced topic:", topic)
+    else:
+        topic = left[0] if os.getenv("EDU_ORDERED", "1") == "1" else random.choice(left)
+    print("pillar day:", _day, "| topic:", topic)
     prompt = f"""اكتب أنشودة تعليمية قصيرة بالعربية الفصحى المبسطة لأطفال من 3 إلى 7 سنوات.
 موضوع الدرس: {topic}.
 الأبطال الثابتون: {MASCOT_NAME} ({MASCOT}) و{FRIEND_NAME} ({FRIEND}). يعلّمان الأطفال بمرح.
