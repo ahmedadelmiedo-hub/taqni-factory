@@ -154,15 +154,131 @@ def o_car():
 def o_fox():
     im = fox(scarf=False); return im.resize((800, 880)).crop((0, 0, 800, 800)) if False else im.resize((730, 803))
 
+def o_corn():
+    im, d = _canvas(); Y = (255, 205, 45); G = (90, 180, 70); G2 = (70, 160, 55)
+    d.polygon([(400, 770), (235, 570), (265, 290), (360, 430), (375, 700)], fill=G)
+    d.polygon([(400, 770), (565, 570), (535, 290), (440, 430), (425, 700)], fill=G2)
+    ell(d, 400, 420, 130, 270, Y)
+    for yy in range(230, 640, 55): d.arc((285, yy - 25, 515, yy + 30), 0, 180, fill=(235, 175, 30), width=6)
+    for xx in (355, 400, 445): d.line((xx, 185, xx, 640), fill=(235, 175, 30), width=5)
+    d.polygon([(375, 150), (400, 80), (410, 150)], fill=(200, 150, 80)); d.polygon([(400, 150), (440, 90), (435, 155)], fill=(215, 165, 90))
+    return im
+def o_pomegranate():
+    im, d = _canvas(); R = (225, 45, 60)
+    ell(d, 400, 460, 235, 225, R)
+    d.polygon([(340, 230), (360, 140), (395, 215), (430, 140), (455, 230)], fill=(190, 35, 50))
+    ell(d, 320, 380, 60, 80, (245, 110, 115))
+    d.ellipse((470, 520, 590, 640), fill=(150, 25, 40)); 
+    for a in range(7): ell(d, 530 + 45 * math.cos(a * .897), 580 + 45 * math.sin(a * .897), 16, 16, (255, 120, 130))
+    return im
+def o_sand():
+    im, d = _canvas(); S = (240, 205, 120); S2 = (225, 185, 100)
+    d.pieslice((60, 280, 740, 900), 180, 360, fill=S)
+    d.pieslice((300, 380, 900, 950), 180, 360, fill=S2)
+    r = random.Random(7)
+    for _ in range(18): ell(d, r.randint(150, 650), r.randint(520, 700), 7, 5, S2)
+    d.polygon([(620, 300), (640, 220), (660, 300)], fill=(235, 70, 70)); d.line((640, 300, 640, 380), fill=K, width=6)
+    return im
+def o_camel():
+    im, d = _canvas(); T = (230, 190, 120); T2 = (210, 170, 100)
+    for x in (300, 510): d.rounded_rectangle((x - 25, 560, x + 25, 750), radius=20, fill=T2)
+    ell(d, 400, 480, 230, 160, T); ell(d, 360, 330, 100, 95, T)
+    d.rounded_rectangle((520, 200, 620, 460), radius=55, fill=T)
+    ell(d, 590, 200, 85, 70, T); ell(d, 650, 215, 45, 35, T2)
+    d.polygon([(545, 150), (555, 100), (585, 145)], fill=T2)
+    _eye(d, 585, 185, 18); d.arc((600, 225, 660, 265), 20, 160, fill=K, width=6)
+    d.polygon([(180, 470), (140, 540), (170, 560)], fill=T2)
+    return im
+def o_carrot():
+    im, d = _canvas(); O = (255, 140, 40); G = (80, 180, 70)
+    d.polygon([(330, 320), (470, 320), (410, 720)], fill=O)
+    for yy in (400, 480, 560): d.line((345, yy, 440, yy + 15), fill=(230, 115, 25), width=7)
+    for (dx, rr) in [(-70, 1.0), (0, 1.2), (70, 1.0)]: ell(d, 400 + dx, 250 - 40 * rr, 28, 110 * rr, G)
+    return im
+def o_horse():
+    im, d = _canvas(); B = (185, 125, 65); B2 = (160, 105, 50)
+    for x in (300, 520): d.rounded_rectangle((x - 25, 540, x + 25, 750), radius=20, fill=B2)
+    ell(d, 410, 460, 220, 150, B)
+    d.rounded_rectangle((530, 220, 630, 440), radius=50, fill=B)
+    ell(d, 600, 230, 95, 70, B); ell(d, 670, 250, 45, 32, B2)
+    d.polygon([(555, 175), (570, 115), (600, 170)], fill=B2)
+    d.polygon([(520, 190), (480, 240), (530, 300), (560, 260)], fill=(120, 70, 30))
+    _eye(d, 600, 215, 18); d.arc((620, 250, 680, 290), 20, 160, fill=K, width=6)
+    d.polygon([(195, 430), (130, 520), (160, 570)], fill=(120, 70, 30))
+    return im
+def o_whale():
+    im, d = _canvas(); B = (90, 160, 235); L = (160, 215, 255)
+    ell(d, 400, 460, 270, 180, B); d.polygon([(620, 460), (770, 330), (760, 470), (790, 560), (630, 520)], fill=B)
+    d.pieslice((200, 460, 620, 720), 0, 180, fill=L)
+    _eye(d, 250, 420, 26); d.arc((200, 440, 330, 530), 20, 160, fill=K, width=8)
+    for (x, y, r) in [(360, 210, 25), (410, 150, 32), (460, 200, 22)]: ell(d, x, y, r, r * 1.3, L)
+    return im
+def o_sheep():
+    im, d = _canvas(); Wt = (245, 245, 250); G = (120, 110, 130)
+    for x in (320, 480): d.rounded_rectangle((x - 22, 560, x + 22, 730), radius=18, fill=G)
+    for (x, y, r) in [(280, 460, 120), (400, 420, 150), (520, 460, 120), (330, 540, 110), (470, 540, 110), (400, 500, 130)]: ell(d, x, y, r, r * .85, Wt)
+    ell(d, 400, 330, 95, 85, G); ell(d, 310, 330, 40, 25, G); ell(d, 490, 330, 40, 25, G)
+    for (x, y, r) in [(350, 260, 45), (400, 245, 50), (450, 260, 45)]: ell(d, x, y, r, r * .8, Wt)
+    _eye(d, 365, 320, 16); _eye(d, 435, 320, 16)
+    ell(d, 400, 355, 14, 10, (255, 150, 160)); d.arc((370, 355, 400, 390), 20, 150, fill=K, width=5); d.arc((400, 355, 430, 390), 30, 160, fill=K, width=5)
+    return im
+def o_bread():
+    im, d = _canvas(); Br = (235, 180, 90); Br2 = (210, 150, 65)
+    d.rounded_rectangle((130, 300, 670, 560), radius=110, fill=Br)
+    for xx in (280, 400, 520): d.arc((xx - 45, 360, xx + 45, 480), 200, 340, fill=Br2, width=12)
+    r = random.Random(4)
+    for _ in range(14): ell(d, r.randint(180, 620), r.randint(340, 520), 6, 4, Br2)
+    return im
+def o_rooster():
+    im, d = _canvas(); R = (220, 60, 50); O = (255, 150, 40); G = (60, 160, 90)
+    d.polygon([(220, 500), (90, 350), (140, 520), (80, 480), (170, 580)], fill=G)
+    ell(d, 380, 520, 200, 170, R)
+    ell(d, 520, 320, 110, 100, R); d.polygon([(610, 320), (700, 345), (610, 375)], fill=O)
+    for (x, y) in [(480, 200), (520, 180), (560, 200)]: ell(d, x, y, 32, 42, (235, 70, 60))
+    d.pieslice((560, 370, 630, 440), 0, 180, fill=(235, 70, 60))
+    _eye(d, 540, 300, 20)
+    d.line((400, 670, 400, 740), fill=O, width=10); d.line((340, 740, 460, 740), fill=O, width=8)
+    return im
+def o_bear():
+    im, d = _canvas(); B = (165, 115, 70); L = (225, 190, 150)
+    ell(d, 400, 620, 220, 180, B)
+    ell(d, 260, 220, 80, 80, B); ell(d, 260, 220, 42, 42, L); ell(d, 540, 220, 80, 80, B); ell(d, 540, 220, 42, 42, L)
+    ell(d, 400, 420, 240, 220, B)
+    ell(d, 400, 490, 120, 90, L)
+    _eye(d, 320, 380); _eye(d, 480, 380)
+    ell(d, 400, 460, 30, 22, K); d.arc((355, 480, 400, 540), 10, 150, fill=K, width=7); d.arc((400, 480, 445, 540), 30, 170, fill=K, width=7)
+    return im
+def o_giraffe():
+    im, d = _canvas(); Y = (255, 210, 80); S = (200, 140, 60)
+    d.rounded_rectangle((320, 220, 480, 780), radius=70, fill=Y)
+    for (x, y, r) in [(360, 320, 30), (440, 380, 25), (370, 470, 28), (450, 560, 24), (360, 640, 26), (430, 700, 22)]: ell(d, x, y, r, r * 1.1, S)
+    ell(d, 400, 180, 120, 90, Y)
+    d.line((350, 110, 345, 55), fill=S, width=10); d.line((450, 110, 455, 55), fill=S, width=10)
+    ell(d, 345, 50, 16, 16, S); ell(d, 455, 50, 16, 16, S)
+    d.polygon([(290, 160), (230, 130), (285, 195)], fill=Y); d.polygon([(510, 160), (570, 130), (515, 195)], fill=Y)
+    _eye(d, 350, 165, 20); _eye(d, 450, 165, 20)
+    ell(d, 400, 225, 50, 30, Y); ell(d, 385, 225, 8, 8, K); ell(d, 415, 225, 8, 8, K)
+    d.arc((360, 215, 440, 265), 20, 160, fill=K, width=6)
+    return im
+
 OBJ = {"rabbit": o_rabbit, "duck": o_duck, "apple": o_apple, "banana": o_banana, "star": o_star, "ball": o_ball, "flower": o_flower, "fish": o_fish,
-       "cat": o_cat, "tree": o_tree, "sun": o_sun, "house": o_house, "heart": o_heart, "car": o_car, "fox": o_fox}
+       "cat": o_cat, "tree": o_tree, "sun": o_sun, "house": o_house, "heart": o_heart, "car": o_car, "fox": o_fox, "corn": o_corn, "pomegranate": o_pomegranate, "sand": o_sand, "camel": o_camel,
+       "carrot": o_carrot, "horse": o_horse, "whale": o_whale, "sheep": o_sheep, "bread": o_bread, "rooster": o_rooster,
+       "bear": o_bear, "giraffe": o_giraffe}
 # Arabic word -> object (checked first, so the picture always matches the printed word)
 AR = {"أرنب": "rabbit", "ارنب": "rabbit", "بطة": "duck", "بط": "duck", "تفاح": "apple", "تفاحة": "apple", "ثعلب": "fox", "موز": "banana", "نجمة": "star",
-      "كرة": "ball", "زهرة": "flower", "وردة": "flower", "سمكة": "fish", "قطة": "cat", "شجرة": "tree", "شمس": "sun", "بيت": "house", "قلب": "heart", "سيارة": "car"}
+      "كرة": "ball", "زهرة": "flower", "وردة": "flower", "سمكة": "fish", "قطة": "cat", "شجرة": "tree", "شمس": "sun", "بيت": "house", "قلب": "heart", "سيارة": "car", "ذرة": "corn", "رمان": "pomegranate", "رمل": "sand", "جمل": "camel",
+      "جزر": "carrot", "جزرة": "carrot", "حصان": "horse", "حوت": "whale", "خروف": "sheep", "خبز": "bread", "ديك": "rooster",
+      "دب": "bear", "دبدوب": "bear", "زرافة": "giraffe"}
 def pick_obj(on_screen, obj=None):
+    # forced match: the picture always follows the printed word first
     for w, k in AR.items():
         if w in (on_screen or ""): return k
-    return obj if obj in OBJ else "star"
+    if obj in OBJ:
+        print(f"[shape-guard] on_screen {on_screen!r} has no drawable word; using obj={obj}")
+        return obj
+    print(f"[shape-guard] no drawable match for on_screen={on_screen!r} obj={obj!r}; fallback star")
+    return "star"
 
 def _bg(idx, W, H):
     S = 2; w, h = W * S, H * S
