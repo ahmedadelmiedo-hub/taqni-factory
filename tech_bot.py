@@ -1,9 +1,10 @@
 """Taqni (تقني): Arabic tech shorts factory.
 Gemini writes a hook-first script -> edge-tts voice (word timings) -> animated tech visuals
--> big word-by-word captions -> 9:16 mp4 -> optional YouTube upload.
+-> real, scene-specific footage + discreet captions -> 9:16 mp4 -> optional YouTube upload.
 Free tooling only. Env: GEMINI_API_KEY (required), PEXELS_API_KEY (optional), YT_TOKEN_JSON (upload),
 DRY_RUN=1 (default for manual runs), PRIVACY_STATUS, TTS_VOICE, TTS_RATE, TOPIC (override)."""
-import asyncio, json, os, random, re, subprocess, sys, time
+import asyncio, json, math, os, random, re, subprocess, sys, time
+from urllib.parse import urlparse
 import requests
 import edge_tts
 import arabic_reshaper
@@ -100,6 +101,8 @@ def make_script():
     prompt = f"""أنت كاتب محتوى تقني مصري لقناة شورتس اسمها "تقني". اكتب سكريبت فيديو عمودي مدته 40 إلى 55 ثانية بالعامية المصرية البسيطة (مفهومة لأي حد، من غير مصطلحات معقدة).
 المحور: {PILLARS[pillar]}. السلسلة (اختياري تستخدمها): {series}. {('الموضوع المطلوب: ' + topic) if topic else 'اختار موضوع محدد وجذاب وغير مكرر.'}
 قواعد صارمة:
+- اختار موضوع له صور ولقطات فعلية واضحة، مثل شحن الهاتف أو حرارة البطارية أو الراوتر أو تصوير الكاميرا أو أجهزة الكمبيوتر. ارفض مواضيع تعتمد على تصوير قوائم تطبيق بعينها إلا لو عندك تسجيل شاشة حقيقي. لا تدّعي إن لقطة عامة بتعرض واجهة التطبيق الحقيقية، وخلي لقطات الأفراد عامة وغير مرتبطة باتهام أو إساءة.
+- ابدأ بفعل أو لقطة قريبة تشد العين، ثم وضّح السبب بالمشاهدة، وبعدها قدّم نصيحة عملية واحدة واضحة. اكتب للمونتير قبل ما تكتب للمعلّق؛ اربط كل جملة بلقطة قابلة للتصوير.
 - المعلومة لازم تكون صحيحة ومؤكدة ومعروفة. ممنوع تأليف أرقام أو أسعار أو أخبار أو أسماء. لو مش متأكد من رقم، متكتبوش. ممنوع ذكر أسعار أو إصدارات متغيرة.
 - المشهد الأول هوك صادم أو سؤال فضول في أقل من 12 كلمة، يتكلم عن فايدة أو خطر يخص المشاهد نفسه. بدون "أهلا" وبدون مقدمات.
 - بعدها 4 إلى 6 مشاهد: كل مشهد جملة أو جملتين قصار (10 إلى 22 كلمة)، فيها معلومة واحدة واضحة وخطوة عملية لو ينفع.
@@ -110,12 +113,15 @@ def make_script():
 title (عنوان يوتيوب أقل من 60 حرف، فجوة فضول + فايدة، بالمصري),
 description (سطرين + كلمة هاشتاج #Shorts #تقني),
 tags (8 كلمات),
-hook_text (2 إلى 4 كلمات كبيرة تظهر على الشاشة في أول ثانيتين),
-scenes (قائمة، كل عنصر: narration بالمصري بدون رموز وبالتشكيل الخفيف لو لازم, on_screen (كلمة إلى 3 كلمات كبار تظهر مع المشهد), keyword (لازم تختار واحدة بالظبط من القائمة دي حسب معنى الجملة: {', '.join(lib_topics()) or 'smartphone'}))."""
+scenes (قائمة، كل عنصر: narration بالمصري بدون رموز وبالتشكيل الخفيف لو لازم, visual_queries (قائمة فيها 2 إلى 3 عبارات بحث بالإنجليزي لقطات حركة واضحة ومختلفة مرتبطة بالمشهد، مثل close up plugging USB C charger into smartphone أو hands holding a hot phone. استخدم الموضوع والأداة والفعل، ممنوع كلمات عامة مثل technology و abstract و background))."""
     data = gemini(prompt)
     scenes = [s for s in data["scenes"] if s.get("narration", "").strip()]
-    if len(scenes) < 4:
-        raise ValueError("too few scenes")
+    if not 4 <= len(scenes) <= 8:
+        raise ValueError("expected 4-8 narrated scenes")
+    for scene in scenes:
+        queries = scene.get("visual_queries")
+        if not isinstance(queries, list) or not 2 <= len(queries) <= 3 or any(not isinstance(q, str) or len(q.split()) < 3 for q in queries):
+            raise ValueError("each scene needs 2-3 concrete visual queries")
     data["scenes"] = scenes
     data["_pillar"] = pillar
     return data
@@ -199,73 +205,117 @@ def dur(path):
 
 
 # ---------------------------------------------------------------- visuals
-PALETTES = [((8, 12, 40), (0, 120, 255)), ((20, 8, 40), (170, 60, 255)), ((6, 30, 30), (0, 220, 170)),
-            ((35, 10, 20), (255, 70, 90)), ((10, 20, 45), (255, 180, 0))]
+PEXELS_SEARCH = "https://api.pexels.com/v1/videos/search"
+STOCK_MAX_BYTES = 70 * 1024 * 1024
+STOCK_SEARCH_CACHE = {}
+STOCK_USED = set()
+STOCK_CREDITS = []
 
 
-def bg_image(i, path):
-    top, acc = PALETTES[i % len(PALETTES)]
-    img = Image.new("RGB", (W, H), top)
-    d = ImageDraw.Draw(img)
-    for y in range(H):
-        t = y / H
-        d.line([(0, y), (W, y)], fill=tuple(int(top[k] * (1 - t * .6) + acc[k] * t * .35) for k in range(3)))
-    rnd = random.Random(i * 7 + 3)
-    for gx in range(0, W + 1, 90):
-        d.line([(gx, 0), (gx, H)], fill=tuple(min(255, c + 18) for c in top), width=2)
-    for gy in range(0, H + 1, 90):
-        d.line([(0, gy), (W, gy)], fill=tuple(min(255, c + 18) for c in top), width=2)
-    for _ in range(26):  # circuit nodes
-        x, y = rnd.randrange(60, W - 60, 90), rnd.randrange(60, H - 60, 90)
-        d.ellipse([x - 9, y - 9, x + 9, y + 9], fill=acc)
-        d.line([(x, y), (x + rnd.choice([-1, 1]) * 90 * rnd.randint(1, 3), y)], fill=acc, width=4)
-    img.save(path)
+def _pexels_candidates(query):
+    if query in STOCK_SEARCH_CACHE:
+        return STOCK_SEARCH_CACHE[query]
+    key = os.getenv("PEXELS_API_KEY", "").strip()
+    if not key:
+        raise RuntimeError("PEXELS_API_KEY missing; refusing to render generic background")
+    for attempt in range(3):
+        try:
+            response = requests.get(PEXELS_SEARCH, headers={"Authorization": key},
+                                    params={"query": query, "orientation": "portrait",
+                                            "size": "medium", "per_page": 15}, timeout=20)
+            response.raise_for_status()
+            break
+        except requests.RequestException as error:
+            code = error.response.status_code if error.response is not None else 0
+            if attempt == 2 or (code and code not in (429, 500, 502, 503, 504)):
+                raise RuntimeError(f"Pexels footage search failed ({code or type(error).__name__})") from None
+            time.sleep(3 * (attempt + 1))
+    candidates = response.json().get("videos", [])
+    STOCK_SEARCH_CACHE[query] = candidates
+    return candidates
 
 
-CLIPDIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "clips")
+def _download_stock(query, tmp, min_seconds):
+    """Select an unused portrait MP4, not a random stock shot."""
+    for video in _pexels_candidates(query):
+        ident = video.get("id")
+        if not ident or ident in STOCK_USED or float(video.get("duration") or 0) < min_seconds + 0.1:
+            continue
+        variants = []
+        for item in video.get("video_files", []):
+            width, height = item.get("width") or 0, item.get("height") or 0
+            link = item.get("link", "")
+            parsed = urlparse(link)
+            if (item.get("file_type") != "video/mp4" or width < 540 or height < 960
+                    or width >= height or max(width, height) > 2560
+                    or parsed.scheme != "https"
+                    or not parsed.hostname
+                    or not (parsed.hostname == "pexels.com" or parsed.hostname.endswith(".pexels.com"))):
+                continue
+            # Closest to vertical 1080p, with minimum cropping.
+            variants.append((abs(width / height - W / H), abs(height - H), item))
+        variants.sort(key=lambda item: item[:2])
+        for _, _, item in variants[:2]:
+            destination = os.path.join(tmp, f"stock_{ident}.mp4")
+            partial = destination + ".part"
+            try:
+                with requests.get(item["link"], stream=True, timeout=(10, 30)) as response:
+                    response.raise_for_status()
+                    byte_count = 0
+                    with open(partial, "wb") as output:
+                        for block in response.iter_content(256 * 1024):
+                            byte_count += len(block)
+                            if byte_count > STOCK_MAX_BYTES:
+                                raise ValueError("stock clip exceeds size limit")
+                            output.write(block)
+                os.replace(partial, destination)
+                if dur(destination) < min_seconds:
+                    raise ValueError("stock clip shorter than needed")
+                STOCK_USED.add(ident)
+                creator = (video.get("user") or {}).get("name") or "Pexels contributor"
+                credit_url = video.get("url") or f"https://www.pexels.com/video/{ident}/"
+                STOCK_CREDITS.append(f"{creator} — {credit_url}")
+                print(f"[footage] {query}: Pexels video {ident}, {creator}")
+                return destination
+            except (requests.RequestException, OSError, ValueError, subprocess.CalledProcessError) as error:
+                print(f"[footage skip] {ident}: {type(error).__name__}")
+                for bad in (partial, destination):
+                    if os.path.exists(bad):
+                        os.remove(bad)
+    return None
 
 
-def lib():
-    p = os.path.join(CLIPDIR, "manifest.json")
-    return json.load(open(p)) if os.path.exists(p) else {}
-
-
-def lib_topics():
-    return list(lib().keys())
-
-
-def footage_bg(keyword, d, path, tmp, i):
-    """Fast-cut real-footage background of length d from the stock library. Returns True on success."""
-    m = lib()
-    if not m:
-        return False
-    kw = (keyword or "").lower().strip()
-    topic = kw if kw in m else next((t for t in m if kw and (kw in t or t in kw)), random.choice(list(m)))
-    pool = list(m[topic])
-    others = [f for t, fs in m.items() if t != topic for f in fs]
-    random.shuffle(pool); random.shuffle(others)
-    pool += others[:3]
-    segs, t, k = [], 0.0, 0
-    while t < d - 0.05:
-        L = min(random.uniform(1.4, 2.3), d - t)
-        if d - t - L < 0.7:
-            L = d - t
-        f = os.path.join(CLIPDIR, pool[k % len(pool)])
-        k += 1
-        total = max(dur(f), L + 0.1)
-        ss = random.uniform(0, max(0, total - L - 0.05))
-        sp = os.path.join(tmp, f"seg{i}_{k}.mp4")
-        zoom = random.choice(["1.0", "1.08"])
-        vf = (f"scale={W*1.12:.0f}:{H*1.12:.0f}:force_original_aspect_ratio=increase,crop={W}:{H},"
-              f"eq=brightness=-0.05:contrast=1.08:saturation=1.15,setsar=1,fps=30")
-        subprocess.check_call(["ffmpeg", "-y", "-v", "error", "-ss", f"{ss:.2f}", "-t", f"{L:.2f}", "-i", f,
-                               "-vf", vf, "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
-                               "-pix_fmt", "yuv420p", sp])
-        segs.append(sp)
-        t += L
-    lst = os.path.join(tmp, f"segs{i}.txt")
-    open(lst, "w").write("".join(f"file '{p}'\n" for p in segs))
-    subprocess.check_call(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", path])
+def footage_bg(queries, d, path, tmp, i):
+    """Only real relevant stock; 2–3 second cuts, no circuit-card fallback."""
+    frames = max(1, math.ceil(d * 30))
+    count = max(1, math.ceil(frames / 81))
+    segments = []
+    for k in range(count):
+        length_frames = frames // count + (1 if k < frames % count else 0)
+        length = length_frames / 30
+        clip = None
+        # Rotate through the scene-specific descriptive queries.
+        for n in range(len(queries)):
+            query = queries[(k + n) % len(queries)]
+            clip = _download_stock(query, tmp, length)
+            if clip:
+                break
+        if not clip:
+            raise RuntimeError(f"No suitable real footage for scene {i+1}: {queries}; no background fallback")
+        segment = os.path.join(tmp, f"seg{i}_{k}.mp4")
+        start = min(0.35, max(0.0, dur(clip) - length - 0.1))
+        vf = (f"scale={W}:{H}:force_original_aspect_ratio=increase,"
+              f"crop={W}:{H},setsar=1,fps=30,format=yuv420p")
+        subprocess.check_call(["ffmpeg", "-y", "-v", "error", "-ss", f"{start:.3f}",
+                               "-i", clip, "-vf", vf, "-frames:v", str(length_frames),
+                               "-an", "-c:v", "libx264", "-preset", "veryfast",
+                               "-crf", "21", "-pix_fmt", "yuv420p", segment])
+        segments.append(segment)
+    listing = os.path.join(tmp, f"segs{i}.txt")
+    with open(listing, "w") as output:
+        output.writelines(f"file '{part}'\n" for part in segments)
+    subprocess.check_call(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0",
+                           "-i", listing, "-c", "copy", path])
     return True
 
 
@@ -292,7 +342,7 @@ def text_png(text, path, size_max=150, y_center=H // 2 - 80, color=(255, 255, 25
     y = y_center - lh * len(lines) // 2
     for l in lines:
         t = ar(l); tw = d.textlength(t, font=f)
-        d.text(((W - tw) / 2, y), t, font=f, fill=color, stroke_width=max(6, size // 10), stroke_fill=stroke)
+        d.text(((W - tw) / 2, y), t, font=f, fill=color, stroke_width=max(3, size // 15), stroke_fill=stroke)
         y += lh
     img.save(path)
 
@@ -301,26 +351,15 @@ def render_scene(i, sc, words, audio_path, d, tmp):
     """Returns path of scene mp4 (video+audio), length d seconds."""
     base = os.path.join(tmp, f"bg{i}")
     clip = base + ".mp4"
-    vf_in = []
-    if footage_bg(sc.get("keyword", ""), d, clip, tmp, i):
-        vf_in = ["-i", clip]
-        bgf = "[0:v]setsar=1[bg]"
-    else:
-        bg_image(i, base + ".png")
-        vf_in = ["-loop", "1", "-i", base + ".png"]
-        z = "zoompan=z='1+0.0009*on':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=%dx%d:fps=30" % (W, H)
-        bgf = f"[0:v]{z},setsar=1[bg]"
-    inputs = vf_in
-    # on-screen keyword card (top) and caption chunks (center-low)
+    footage_bg(sc["visual_queries"], d, clip, tmp, i)
+    inputs = ["-i", clip]
+    bgf = "[0:v]setsar=1[bg]"
+    # Discreet subtitles only: no on-screen cards, blocks, titles, or generic graphics.
     overlays = []
-    if sc.get("on_screen"):
-        p = os.path.join(tmp, f"os{i}.png")
-        text_png(sc["on_screen"], p, size_max=120, y_center=330, color=(255, 214, 10), stroke=(20, 20, 20))
-        overlays.append((p, 0.0, d))
     chunks, cur = [], []
     for w in words:
         cur.append(w)
-        if len(cur) >= 3 or w[0].endswith(("،", ".", "؟", "!")):
+        if len(cur) >= 4 or w[0].endswith(("،", ".", "؟", "!")):
             chunks.append(cur); cur = []
     if cur:
         chunks.append(cur)
@@ -328,7 +367,7 @@ def render_scene(i, sc, words, audio_path, d, tmp):
         start = ch[0][1]
         end = chunks[k + 1][0][1] if k + 1 < len(chunks) else d
         p = os.path.join(tmp, f"cap{i}_{k}.png")
-        text_png(" ".join(w[0] for w in ch), p, size_max=130, y_center=H * 3 // 5 + 90)
+        text_png(" ".join(w[0] for w in ch), p, size_max=64, y_center=int(H * 0.73))
         overlays.append((p, start, end))
     cmd = ["ffmpeg", "-y", "-v", "error"] + inputs
     for p, _, _ in overlays:
@@ -350,10 +389,9 @@ def render_scene(i, sc, words, audio_path, d, tmp):
 def build(data, tmp):
     os.makedirs(tmp, exist_ok=True)
     scenes = data["scenes"][:int(os.getenv("MAXSCENES", "99"))]
+    STOCK_SEARCH_CACHE.clear(); STOCK_USED.clear(); STOCK_CREDITS.clear()
     parts = []
     for i, sc in enumerate(scenes):
-        if os.getenv('RESUME') and os.path.exists(os.path.join(tmp, f'scene{i}.mp4')):
-            parts.append(os.path.join(tmp, f'scene{i}.mp4')); continue
         ap = os.path.join(tmp, f"a{i}.mp3")
         words = asyncio.run(_tts(sc["narration"], ap))
         d = dur(ap) + 0.25
@@ -361,7 +399,11 @@ def build(data, tmp):
     lst = os.path.join(tmp, "list.txt")
     open(lst, "w").write("".join(f"file '{p}'\n" for p in parts))
     out = os.path.join(OUT, "short.mp4")
-    subprocess.check_call(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", out])
+    subprocess.check_call(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst,
+                           "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
+                           "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", out])
+    data["_footage_credits"] = list(STOCK_CREDITS)
+    print("[footage credits]", json.dumps(data["_footage_credits"], ensure_ascii=False))
     return out
 
 
@@ -370,6 +412,9 @@ def build_description(data):
     d = data.get("description", "").strip()
     if AFF:
         d += "\n\nالروابط في أول تعليق (لينك أفلييت)."
+    credits = data.get("_footage_credits", [])
+    if credits:
+        d += "\n\nلقطات من Pexels: https://www.pexels.com/\n" + "\n".join(credits)
     return d + "\n\n#Shorts #تقني"
 
 
