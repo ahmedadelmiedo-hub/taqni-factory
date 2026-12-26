@@ -122,22 +122,75 @@ scenes (قائمة، كل عنصر: narration بالمصري بدون رموز �
 
 
 # ---------------------------------------------------------------- voice
-async def _tts(text, path):
-    for attempt in range(4):
-        com = edge_tts.Communicate(text, VOICE, rate=RATE, boundary="WordBoundary")
+async def _tts_request(text, path, attempts):
+    """Retry one utterance with bounded backoff; never keep a broken MP3."""
+    partial = path + ".part"
+    last_error = None
+    for attempt in range(attempts):
         words = []
         try:
-            with open(path, "wb") as f:
+            com = edge_tts.Communicate(text, VOICE, rate=RATE, boundary="WordBoundary")
+            with open(partial, "wb") as f:
                 async for ch in com.stream():
                     if ch["type"] == "audio":
                         f.write(ch["data"])
                     elif ch["type"] == "WordBoundary":
                         words.append((ch["text"], ch["offset"] / 1e7, (ch["offset"] + ch["duration"]) / 1e7))
+            if not os.path.getsize(partial) or not words or dur(partial) <= 0:
+                raise RuntimeError("TTS returned empty/invalid audio or word timings")
+            os.replace(partial, path)
             return words
         except Exception as e:
-            print(f"[tts retry {attempt + 1}] {type(e).__name__}")
-            await asyncio.sleep(5 * (attempt + 1))
-    raise RuntimeError("tts failed: " + text[:40])
+            last_error = e
+            if os.path.exists(partial):
+                os.remove(partial)
+            print(f"[tts retry {attempt + 1}/{attempts}] {type(e).__name__}")
+            if attempt + 1 < attempts:
+                await asyncio.sleep(min(20, 4 * (2 ** attempt)) + random.uniform(0, 2))
+    raise RuntimeError("tts request failed: " + text[:40]) from last_error
+
+
+async def _tts(text, path):
+    # Preserve the configured Egyptian voice and precise word captions.
+    # If a complete scene repeatedly fails, retry shorter utterances independently.
+    try:
+        return await _tts_request(text, path, 4)
+    except RuntimeError:
+        tokens = text.split()
+        if len(tokens) < 2:
+            return await _tts_request(text, path, 6)
+        print("[tts fallback] splitting scene into shorter requests")
+    split_at = len(tokens) // 2
+    # Prefer a nearby punctuation break to avoid an unnatural pause.
+    cuts = [i + 1 for i, token in enumerate(tokens[:-1])
+            if token.endswith(("،", ".", "؟", "!", "؛"))]
+    if cuts:
+        split_at = min(cuts, key=lambda i: abs(i - split_at))
+    phrases = [" ".join(tokens[:split_at]), " ".join(tokens[split_at:])]
+    clips, words, offset = [], [], 0.0
+    joined = path + ".joined.mp3"
+    try:
+        for i, phrase in enumerate(phrases):
+            clip = path + f".chunk{i}.mp3"
+            clips.append(clip)
+            chunk_words = await _tts_request(phrase, clip, 6)
+            words.extend((word, begin + offset, end + offset)
+                         for word, begin, end in chunk_words)
+            offset += dur(clip)
+        # Decode and concatenate, rather than append incompatible MP3 streams.
+        subprocess.check_call(["ffmpeg", "-y", "-v", "error",
+                               "-i", clips[0], "-i", clips[1],
+                               "-filter_complex", "[0:a][1:a]concat=n=2:v=0:a=1[a]",
+                               "-map", "[a]", "-c:a", "libmp3lame", "-q:a", "3", joined])
+        if dur(joined) <= 0:
+            raise RuntimeError("joined TTS audio is invalid")
+        os.replace(joined, path)
+        print("[tts fallback] recovered scene with configured voice")
+        return words
+    finally:
+        for temporary in clips + [joined]:
+            if os.path.exists(temporary):
+                os.remove(temporary)
 
 
 def dur(path):
