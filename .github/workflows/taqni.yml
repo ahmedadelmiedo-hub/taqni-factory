@@ -15,7 +15,7 @@ on:
         default: ""
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: taqni
@@ -35,26 +35,37 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Install python deps
         run: pip install -r requirements.txt
+      - name: Validate footage key and voice
+        env:
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          TTS_VOICE: ${{ vars.TTS_VOICE || 'ar-EG-ShakirNeural' }}
+        run: |
+          python - <<'PY'
+          import asyncio, os, tempfile, requests, tech_bot
+          key = os.environ.get('PEXELS_API_KEY', '')
+          if not key:
+              raise RuntimeError('PEXELS_API_KEY missing')
+          response = requests.get('https://api.pexels.com/v1/videos/search', headers={'Authorization': key}, params={'query': 'phone charging', 'per_page': 5, 'orientation': 'portrait'}, timeout=30)
+          if response.status_code != 200:
+              raise RuntimeError('Pexels validation HTTP ' + str(response.status_code))
+          if not response.json().get('videos'):
+              raise RuntimeError('Pexels validation returned no footage')
+          print('Pexels validation passed')
+          with tempfile.TemporaryDirectory() as tmp:
+              audio = os.path.join(tmp, 'voice-test.mp3')
+              words = asyncio.run(tech_bot._tts_request('موبايلك بيسخن وهو بيتشحن؟', audio, 3))
+              print('Voice validation passed:', tech_bot.VOICE, len(words), 'word timings')
+          PY
       - name: Run bot
         env:
           PYTHONUNBUFFERED: "1"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
-          YT_TOKEN_JSON: ${{ secrets.YT_TOKEN_JSON }}
           TTS_VOICE: ${{ vars.TTS_VOICE || 'ar-EG-ShakirNeural' }}
           PRIVACY_STATUS: ${{ vars.PRIVACY_STATUS || 'public' }}
           TOPIC: ${{ github.event.inputs.topic || '' }}
-          DRY_RUN: ${{ github.event.inputs.dry_run || (vars.UPLOAD_ENABLED == 'true' && '0' || '1') }}
+          DRY_RUN: "1"
         run: python tech_bot.py
-      - name: Save history
-        if: success()
-        run: |
-          git config user.name "taqni-bot"
-          git config user.email "taqni-bot@users.noreply.github.com"
-          mkdir -p preview && cp out/short.mp4 preview/latest.mp4 || true
-          git add preview
-          git add history.json 2>/dev/null || true
-          git diff --cached --quiet || (git commit -m "update history" && git pull --rebase && git push)
       - name: Upload artifact
         if: always()
         uses: actions/upload-artifact@v4
