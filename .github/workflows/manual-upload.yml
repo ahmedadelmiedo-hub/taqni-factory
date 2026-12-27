@@ -3,38 +3,103 @@ name: Manual Video Upload
 on:
   workflow_dispatch:
     inputs:
-      video_url:
-        description: "Direct URL to the mp4"
+      confirm_public:
+        description: "Publish exactly approved Taqni test #68 to @TaqniEG (public)"
+        type: boolean
         required: true
-      title:
-        description: "Video title"
-        required: true
-      description:
-        description: "Video description"
-        default: ""
-      privacy:
-        description: "public / unlisted / private"
-        default: "public"
+        default: false
 
 permissions:
-  contents: write
+  actions: read
+  contents: read
+
+concurrency:
+  group: taqni-approved-preview-68
+  cancel-in-progress: false
 
 jobs:
   upload:
+    if: github.ref_name == 'pro-footage-preview' && inputs.confirm_public && github.run_attempt == 1
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: output
+          github-token: ${{ github.token }}
+          repository: ahmedadelmiedo-hub/taqni-factory
+          run-id: 52161575445
+          path: approved
+      - name: Verify exact approved video
+        run: |
+          echo "13877420ccee45c115a5cd0c76ec262ba07d706d42e6973730c626fea5ea1982  approved/short.mp4" | sha256sum -c -
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - run: pip install google-api-python-client
-      - name: Download video
-        run: curl -sL "${{ github.event.inputs.video_url }}" -o video.mp4 && ls -la video.mp4
-      - name: Upload to YouTube
+      - name: Verify channel and publish approved sample
         env:
           YT_TOKEN_JSON: ${{ secrets.YT_TOKEN_JSON }}
-          TITLE: ${{ github.event.inputs.title }}
-          DESC: ${{ github.event.inputs.description }}
-          PRIVACY: ${{ github.event.inputs.privacy }}
-        run: python manual_upload.py
+          TITLE: "ليه الآيفون بيسخن وهو بيتشحن؟"
+          DESC: |
+            ليه الآيفون بيسخن أثناء الشحن، وإمتى الحرارة ممكن تأثر على الشحن؟
+            حصلت معاك قبل كده؟ قولنا في التعليقات.
+            
+            المصادر الرسمية من Apple:
+            https://support.apple.com/en-us/118431
+            https://support.apple.com/en-us/104949
+            اللقطات توضيحية وليست اختبار حرارة فعلي أو تصوير لتحذير النظام. التعليق الصوتي مولد آليًا.
+            
+            لقطات Pexels:
+            Artem Podrez — https://www.pexels.com/video/a-person-tapping-on-his-phone-6278956/
+            Amar  Preciado — https://www.pexels.com/video/compact-action-camera-being-connected-41391075/
+            iam hogir — https://www.pexels.com/video/a-person-is-using-a-laptop-and-a-phone-17805792/
+            Amar  Preciado — https://www.pexels.com/video/hands-on-with-compact-action-camera-41391076/
+            iam hogir — https://www.pexels.com/video/a-person-using-a-smart-watch-on-a-table-17808237/
+            Ricky Esquivel — https://www.pexels.com/video/a-person-holding-up-an-iphone-with-a-tree-in-the-background-18516735/
+            Nathan J Hilton — https://www.pexels.com/video/iphone-on-a-desk-stand-hello-19162466/
+            Mizuno K — https://www.pexels.com/video/a-young-man-texting-in-a-park-13441327/
+            Pachon in Motion — https://www.pexels.com/video/close-up-view-of-bouncing-square-tubes-16655800/
+            Airam Dato-on — https://www.pexels.com/video/driving-through-city-traffic-jam-in-car-36067578/
+            Yogesh Singh — https://www.pexels.com/video/young-adult-immersed-in-mobile-gaming-outdoors-36732029/
+            Tima Miroshnichenko — https://www.pexels.com/video/courier-boy-in-delivery-van-working-with-mobile-phone-6170792/
+            Keira Burton — https://www.pexels.com/video/young-person-playing-mobile-games-6145416/
+            Ali  Alcántara — https://www.pexels.com/video/a-person-holding-up-an-iphone-with-a-video-on-it-17811915/
+            Cemrecan Yurtman — https://www.pexels.com/video/hands-on-mirrorless-camera-battery-change-guide-30730779/
+            Erik Mclean — https://www.pexels.com/video/car-climate-control-panel-with-temperature-setting-41269611/
+            MART  PRODUCTION — https://www.pexels.com/video/a-man-recording-a-video-on-a-couch-7480491/
+            Eva Bronzini — https://www.pexels.com/video/a-person-typing-on-a-cellphone-6962433/
+            Thirdman — https://www.pexels.com/video/woman-using-cellphone-7227122/
+            https://www.pexels.com/license/
+            
+            #تقني #آيفون #شحن #Shorts
+        run: |
+          python - <<'PYCODE'
+          import json, os
+          from google.oauth2.credentials import Credentials
+          from googleapiclient.discovery import build
+          from googleapiclient.http import MediaFileUpload
+
+          creds = Credentials.from_authorized_user_info(json.loads(os.environ['YT_TOKEN_JSON']))
+          yt = build('youtube', 'v3', credentials=creds)
+          expected = yt.channels().list(part='id', forHandle='@TaqniEG').execute().get('items', [])
+          mine = yt.channels().list(part='id', mine=True).execute().get('items', [])
+          if len(expected) != 1 or len(mine) != 1 or expected[0]['id'] != mine[0]['id']:
+              raise RuntimeError('Authenticated channel is not verified as @TaqniEG; stopped before upload')
+          channel = mine[0]['id']
+          print('Verified channel @TaqniEG:', channel, flush=True)
+          data = {'snippet': {'title': os.environ['TITLE'], 'description': os.environ['DESC'],
+                             'categoryId': '28', 'defaultLanguage': 'ar', 'defaultAudioLanguage': 'ar'},
+                  'status': {'privacyStatus': 'public', 'selfDeclaredMadeForKids': False}}
+          request = yt.videos().insert(part='snippet,status', body=data, media_body=MediaFileUpload('approved/short.mp4', chunksize=-1, resumable=True))
+          result = None
+          while result is None:
+              _, result = request.next_chunk(num_retries=2)
+          print('VIDEO_ID:', result['id'], flush=True)
+          print('URL: https://www.youtube.com/shorts/' + result['id'], flush=True)
+          print('CHANNEL_ID:', result.get('snippet', {}).get('channelId'), flush=True)
+          print('PRIVACY:', result.get('status', {}).get('privacyStatus'), flush=True)
+          print('UPLOAD_STATUS:', result.get('status', {}).get('uploadStatus'), flush=True)
+          if result.get('snippet', {}).get('channelId') != channel:
+              raise RuntimeError('Returned channel does not match verified channel; inspect before retry')
+          PYCODE
